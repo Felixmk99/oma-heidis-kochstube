@@ -791,10 +791,12 @@
       q: "Heute hat die Küchenchefin freie Hand. Widerspruch zwecklos!" },
     { name: "Wunschessen", e: "🌟", joker: "wish",
       q: "Der Enkel darf sich was wünschen … und muss jetzt doch selber überlegen. Pech gehabt! 😅" },
+    { name: "Opa wünscht sich was", short: "Opas Wunsch", e: "👴", joker: "opa",
+      q: "Heute hat ausnahmsweise Opa das Sagen! Genießt es, Opa – das kommt nicht oft vor. 😄" },
     { name: "Doppelt Nachtisch", short: "2× Nachtisch", e: "🍰", joker: "dessert",
       q: "Zwei Nachtische! Und damit keiner hungrig bleibt, wird jetzt noch die Hauptspeise gedreht." },
   ];
-  const JOKER_CHANCE = 0.035;   // Wahrscheinlichkeit pro Joker-Feld (alle drei zusammen ca. 10 %)
+  const JOKER_CHANCE = 0.03;    // Wahrscheinlichkeit pro Joker-Feld (alle vier zusammen ca. 12 %)
   const NO_REPEAT_DAYS = 2;     // Gerichte der letzten 2 Essenstage kommen nicht dran
   const LUNCH_DAYS = [1, 2, 3]; // Essenstage bei Oma: 1 = Montag, 2 = Dienstag, 3 = Mittwoch
   const CUTOFF_HOUR = 14;       // ab 14 Uhr zählt eine Drehung für den nächsten Essenstag

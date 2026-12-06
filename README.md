@@ -15,7 +15,7 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
 - **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war (oder für diesen Tag schon gedreht wurde), kommt nicht
 - **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
   (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
-- **Joker-Felder** (golden, je ca. 3,5 %): 👵 Oma entscheidet · 🌟 Wunschessen · 🍰 Doppelt Nachtisch (danach wird die Hauptspeise gedreht)
+- **Joker-Felder** (golden, je ca. 3 %): 👵 Oma entscheidet · 🌟 Wunschessen · 👴 Opa wünscht sich was · 🍰 Doppelt Nachtisch (danach wird die Hauptspeise gedreht)
 - **Spannung:** Meistens bleibt das Rad erst knapp vor dem Ziel stehen, wackelt … und rutscht dann doch noch ein Feld weiter
 - **Gemeinsamer Verlauf** für Oma und Enkel (optional, siehe unten)
 - Ergebnis per **WhatsApp** verschicken, fürs **iPhone** gemacht, Schnee, Lichterkette, Konfetti und „Jingle Bells“
