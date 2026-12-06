@@ -23,7 +23,7 @@ https://felixmk99.github.io/oma-heidis-kochstube/
   - `regeln` – Essenstage, 14-Uhr-Grenze, keine Wiederholung, fairer Zufall, Langzeit-Simulation
   - `rad` – Drehung, Löffel = Ergebnis, Spannung, keine Seitenverbreiterung, Ton (läuft auch auf
     kleinem iPhone und Computer)
-  - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, Doppelt Nachtisch
+  - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, alte Nachtisch-Einträge
   - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche
   - `sync` – zwei Handys, Funkloch, verweigerte Rechte, kaputte Daten, Uhr-Abweichung
   - `robust` – kaputter/voller/gesperrter Speicher, Neuladen beim Drehen
@@ -36,8 +36,10 @@ https://felixmk99.github.io/oma-heidis-kochstube/
 ## Wichtige Stellen in `index.html`
 
 - `DISHES`, `JOKERS`, `JOKER_CHANCE`, `NO_REPEAT_DAYS`, `LUNCH_DAYS`, `CUTOFF_HOUR`, `SHARED_DB_URL`.
-- Verlauf pro Essenstag `{ n, t, s, d, x, p? }` in `localStorage` (`omaHeidi.plan.v2`) und Firebase
+- Verlauf pro Essenstag `{ n, t, s, x, p? }` in `localStorage` (`omaHeidi.plan.v2`) und Firebase
   (`oma-heidi/days/JJJJ-MM-TT`). Zusammenführen: neuestes `t` gewinnt, `x` wird vereinigt.
+  Alte Einträge können noch `d` vom entfernten Joker „Doppelt Nachtisch“ haben – wird ignoriert
+  (die Firebase-Regeln erlauben `d` weiterhin, damit nichts neu eingefügt werden muss).
 - `window.__omaRad` ist die Test-Schnittstelle – nicht entfernen.
 - Änderungen an `firebase-regeln.json` muss der Besitzer selbst in der Firebase-Konsole einfügen.
 

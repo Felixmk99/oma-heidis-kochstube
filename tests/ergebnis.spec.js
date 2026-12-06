@@ -1,8 +1,7 @@
-// Ergebnis-Karte: Texte, WhatsApp, Schließen, Nachdreh-Sprüche, Joker, Doppelt Nachtisch
-const { test, expect, D, spin, spinTo, days, planText, closeCard, readResult } = require("./helpers");
+// Ergebnis-Karte: Texte, WhatsApp, Schließen, Nachdreh-Sprüche, Joker, neues Gericht
+const { test, expect, D, spinTo, days, setDays, planText, closeCard } = require("./helpers");
 
 const MONDAY = D(2026, 12, 7, 10);
-const JOKERS = ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was", "Doppelt Nachtisch"];
 
 test.describe("Ergebnis-Karte", () => {
   test("zeigt Gericht, Emoji, Spruch, Tag und einen passenden WhatsApp-Text", async ({ page, openAt }) => {
@@ -16,7 +15,6 @@ test.describe("Ergebnis-Karte", () => {
     expect(res.forDay).toBe("📅 Für heute");
     expect(res.waHidden).toBe(false);
     expect(res.againHidden).toBe(false);
-    expect(res.mainHidden).toBe(true);
     expect(res.wa).toContain("Oma Heidis Weihnachts-Kochstube hat entschieden");
     expect(res.wa).toContain("📅 Heute: 🧀 *Kaspressknödel* 🧀");
     expect(res.wa).toContain("„Käse, Knödel, Tirol – was will man mehr?“");
@@ -98,7 +96,6 @@ test.describe("Joker", () => {
       expect(res.wa).toContain(`📅 Heute: 🃏 Joker: ${e} *${name}*!`);
       expect(res.waHidden).toBe(false);
       expect(res.againHidden).toBe(false);
-      expect(res.mainHidden).toBe(true);
       await expect(page.locator("#live")).toHaveText(`Joker: ${name}.`);
       await closeCard(page);
       expect(await planText(page)).toBe(`📅 Heute gibt's: ${e} ${name}`);
@@ -123,111 +120,58 @@ test.describe("Joker", () => {
   });
 });
 
-test.describe("Doppelt Nachtisch", () => {
-  test("Joker → Hauptspeise direkt auf der Karte drehen", async ({ page, openAt }) => {
+test.describe("Neues Gericht und entfernter Joker", () => {
+  test("Nudelauflauf kann gedreht werden", async ({ page, openAt }) => {
     await openAt(page, MONDAY);
-    const j = await spinTo(page, "Doppelt Nachtisch");
-    expect(j.verdict).toBe("🃏 JOKER! 🃏");
-    expect(j.mainHidden, "Knopf „Hauptspeise drehen“").toBe(false);
-    expect(j.waHidden, "noch kein WhatsApp ohne Hauptspeise").toBe(true);
-    expect(j.againHidden).toBe(true);
-    await expect(page.locator("#mainBtn")).toHaveText("🎡 Hauptspeise drehen");
-
-    const main = await spinTo(page, "Schnitzel", { via: "mainBtn" });
-    expect(main.verdict).toBe("Und als Hauptspeise gibt's:");
-    expect(main.name).toBe("Schnitzel");
-    expect(main.quip).toBe("Plattgeklopft, paniert, perfekt. Nachschlag ist Pflicht. Plus doppelt Nachtisch! 🍰🍰");
-    expect(main.wa).toContain("🥩 *Schnitzel* 🥩\n+ doppelt Nachtisch 🍰🍰");
-    expect(main.waHidden).toBe(false);
-    expect(main.againHidden).toBe(false);
-    expect(main.mainHidden).toBe(true);
-    const rec = (await days(page))["2026-12-07"];
-    expect(rec).toMatchObject({ n: "Schnitzel", d: 1, s: 1, x: ["Doppelt Nachtisch", "Schnitzel"] });
+    const res = await spinTo(page, "Nudelauflauf");
+    expect(res.name).toBe("Nudelauflauf");
+    expect(res.emoji).toBe("🍜");
+    expect(res.verdict).toBe("Das Christkind hat entschieden:");
+    expect(res.quip).toBe("Oben knusprig, unten Nudeln – ums Eckstück wird gestritten.");
+    expect(res.wa).toContain("📅 Heute: 🍜 *Nudelauflauf* 🍜");
     await closeCard(page);
-    expect(await planText(page)).toBe("📅 Heute gibt's: 🥩 Schnitzel + 🍰🍰");
-    await expect(page.locator("#spinBtn")).toHaveText("🎄 Rad drehen!");
+    expect(await planText(page)).toBe("📅 Heute gibt's: 🍜 Nudelauflauf");
   });
 
-  test("Karte zugemacht? Plan erinnert an die Hauptspeise, großer Knopf dreht sie", async ({ page, openAt }) => {
+  test("„Doppelt Nachtisch“ gibt es nicht mehr – auch kein Knopf „Hauptspeise drehen“", async ({ page, openAt }) => {
     await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await closeCard(page);
-    expect(await planText(page)).toBe("📅 Heute gibt's: 🍰🍰 Doppelt Nachtisch – Hauptspeise noch drehen!");
-    await expect(page.locator("#spinBtn")).toHaveText("🎡 Hauptspeise drehen");
-    // auch nach Neuladen
+    expect(await page.evaluate(() => window.__omaRad.ITEMS.some((x) => x.name === "Doppelt Nachtisch"))).toBe(false);
+    await expect(page.locator("#mainBtn")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Hauptspeise drehen");
+    const c = await page.evaluate(() => {
+      window.__seed(8);
+      const out = {};
+      for (let i = 0; i < 20000; i++) { const n = window.__omaRad.ITEMS[window.__omaRad.pickIndex()].name; out[n] = (out[n] || 0) + 1; }
+      return out;
+    });
+    expect(c["Doppelt Nachtisch"] || 0).toBe(0);
+  });
+
+  test("Alter Nachtisch-Eintrag für heute: Plan ohne 🍰, Rad dreht ganz normal (auch Joker)", async ({ page, openAt }) => {
+    await openAt(page, MONDAY);
+    await setDays(page, { "2026-12-07": { n: "Gulasch", t: 1, s: 1, d: 1, x: ["Doppelt Nachtisch", "Gulasch"] } });
     await openAt(page, MONDAY, { reload: true });
-    await expect(page.locator("#spinBtn")).toHaveText("🎡 Hauptspeise drehen");
-    const main = await spinTo(page, "Gulasch");
-    expect(main.verdict).toBe("Und als Hauptspeise gibt's:");
-    expect(main.wa).toContain("+ doppelt Nachtisch 🍰🍰");
-    expect((await days(page))["2026-12-07"]).toMatchObject({ n: "Gulasch", d: 1, s: 1 });
-  });
-
-  test("Nachtisch bleibt gewonnen, auch beim Nachdrehen – und es kommt kein Joker mehr", async ({ page, openAt }) => {
-    await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await spinTo(page, "Gulasch", { via: "mainBtn" });
-    await page.evaluate(() => window.__seed(321));
-    for (let i = 0; i < 6; i++) {
-      const res = await spin(page, { via: "againBtn" });
-      expect(JOKERS, `Nachdrehen ${i + 1}`).not.toContain(res.name);
-      expect(res.quip).toContain("Plus doppelt Nachtisch! 🍰🍰");
-      expect(res.wa).toContain("+ doppelt Nachtisch 🍰🍰");
-    }
+    expect(await planText(page)).toBe("📅 Heute gibt's: 🍲 Gulasch");
+    await expect(page.locator("#spinBtn")).toHaveText("🎄 Rad drehen!");
+    const res = await spinTo(page, "Oma entscheidet");
+    expect(res.verdict).toBe("🃏 JOKER! 🃏");
+    expect(res.quip).not.toContain("Nachtisch");
+    expect(res.waHidden).toBe(false);
+    expect(res.againHidden).toBe(false);
     const rec = (await days(page))["2026-12-07"];
-    expect(rec.d).toBe(1);
-    expect(rec.s, "Joker + Hauptspeise zählen als ein Versuch").toBe(7);
+    expect(rec).toMatchObject({ n: "Oma entscheidet", s: 2 });
+    expect("d" in rec, "kein Nachtisch-Feld mehr").toBe(false);
   });
 
-  test("Hauptspeise von Hand gewählt → Nachtisch bleibt", async ({ page, openAt }) => {
+  test("Alter Eintrag „Doppelt Nachtisch“ (Hauptspeise fehlte noch): Begrüßung statt Plan, Drehen klappt", async ({ page, openAt }) => {
     await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await closeCard(page);
-    await page.click("#planEdit");
-    await page.locator("#pickerGrid .pick", { hasText: "Dampfnudeln" }).click();
-    expect(await planText(page)).toBe("📅 Heute gibt's: ☁️ Dampfnudeln + 🍰🍰");
-    await expect(page.locator("#spinBtn")).toHaveText("🎄 Rad drehen!");
-    expect((await days(page))["2026-12-07"]).toMatchObject({ n: "Dampfnudeln", d: 1 });
-  });
-
-  test("„Kein Oma-Essen“ nimmt auch den Nachtisch weg", async ({ page, openAt }) => {
-    await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await closeCard(page);
-    await page.click("#planEdit");
-    await page.click("#pickerNone");
-    expect(await planText(page)).toBe("📅 Heute gibt's: 🚫 Kein Oma-Essen");
-    expect((await days(page))["2026-12-07"]).toMatchObject({ n: "", d: 0 });
-    await expect(page.locator("#spinBtn")).toHaveText("🎄 Rad drehen!");
-  });
-
-  test("Nachtisch gilt nur für diesen einen Tag", async ({ page, openAt }) => {
-    await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await spinTo(page, "Gulasch", { via: "mainBtn" });
-    await openAt(page, D(2026, 12, 8, 9), { reload: true }); // Dienstag
+    await setDays(page, { "2026-12-07": { n: "Doppelt Nachtisch", t: 1, s: 1, d: 1, x: ["Doppelt Nachtisch"] } });
+    await openAt(page, MONDAY, { reload: true });
+    expect(await planText(page)).toBeNull();
+    await expect(page.locator("#sub")).toBeVisible();
     await expect(page.locator("#spinBtn")).toHaveText("🎄 Rad drehen!");
     const res = await spinTo(page, "Lasagne");
-    expect(res.verdict).toBe("Das Christkind hat entschieden:");
-    expect(res.quip).not.toContain("Nachtisch");
+    expect(res.name).toBe("Lasagne");
     expect(res.wa).not.toContain("Nachtisch");
-    expect((await days(page))["2026-12-08"].d).toBe(0);
-    // Joker sind am neuen Tag wieder möglich
-    const counts = await page.evaluate(() => {
-      window.__seed(8);
-      let j = 0;
-      for (let i = 0; i < 3000; i++) if (window.__omaRad.ITEMS[window.__omaRad.pickIndex(false)].joker) j++;
-      return j;
-    });
-    expect(counts).toBeGreaterThan(100);
-  });
-
-  test("Am nächsten Tag zeigt der Verlauf den Vortag mit 🍰", async ({ page, openAt }) => {
-    await openAt(page, MONDAY);
-    await spinTo(page, "Doppelt Nachtisch");
-    await spinTo(page, "Gulasch", { via: "mainBtn" });
-    await openAt(page, D(2026, 12, 8, 9), { reload: true });
-    const chip = await page.locator("#chips .chip").first().textContent();
-    expect(chip).toBe("🍲 Gulasch + 🍰Mo., 7.12.");
   });
 });

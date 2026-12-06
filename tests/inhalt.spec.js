@@ -10,8 +10,8 @@ test.describe("Inhalt und Daten", () => {
     const dishes = info.filter((x) => !x.joker);
     const jokers = info.filter((x) => x.joker);
 
-    expect(dishes.length).toBe(24);
-    expect(jokers.map((j) => j.name)).toEqual(["Oma entscheidet", "Wunschessen", "Opa wünscht sich was", "Doppelt Nachtisch"]);
+    expect(dishes.length).toBe(25);
+    expect(jokers.map((j) => j.name)).toEqual(["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"]);
     expect(new Set(info.map((x) => x.name)).size, "doppelte Namen").toBe(info.length);
     for (const x of info) {
       expect(x.name.trim(), "leerer Name").not.toBe("");
@@ -20,18 +20,22 @@ test.describe("Inhalt und Daten", () => {
       expect(x.q && x.q.length > 5, `"${x.name}" hat keinen Spruch`).toBeTruthy();
     }
     // Die Korrekturen aus dem Chat sind drin
-    for (const n of ["Knödel mit Pilzen", "Spinatknödel mit Butter", "Nudeln mit Tomatensoße", "Kartoffelgulasch", "Fleischpflanzerl", "Reiberdatschi"]) {
+    for (const n of ["Knödel mit Pilzen", "Spinatknödel mit Butter", "Nudeln mit Tomatensoße", "Kartoffelgulasch", "Fleischpflanzerl", "Reiberdatschi", "Nudelauflauf"]) {
       expect(dishes.map((d) => d.name)).toContain(n);
     }
     expect(dishes.map((d) => d.name)).not.toContain("Spinat mit Butter");
+    expect(info.map((d) => d.name), "Joker wurde entfernt").not.toContain("Doppelt Nachtisch");
+    expect(new Set(dishes.map((x) => x.e)).size, "jedes Gericht hat ein eigenes Emoji").toBe(dishes.length);
   });
 
   test("Speisekarte zeigt alle Gerichte und Joker", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
-    await expect(page.locator("#menuCount")).toHaveText("24 Gerichte");
-    await expect(page.locator("#menuList li")).toHaveCount(24);
-    await expect(page.locator("#menuJokers")).toContainText("4 goldene Joker-Felder");
-    for (const j of ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was", "Doppelt Nachtisch"]) {
+    await expect(page.locator("#menuCount")).toHaveText("25 Gerichte");
+    await expect(page.locator("#menuList li")).toHaveCount(25);
+    await expect(page.locator("#menuList")).toContainText("🍜 Nudelauflauf");
+    await expect(page.locator("#menuJokers")).toContainText("3 goldene Joker-Felder");
+    await expect(page.locator("#menuJokers")).not.toContainText("Nachtisch");
+    for (const j of ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"]) {
       await expect(page.locator("#menuJokers")).toContainText(j);
     }
   });
@@ -98,10 +102,13 @@ test.describe("Inhalt und Daten", () => {
     const day = rules["oma-heidi"].days.$day;
     expect(rules["oma-heidi"].days[".read"]).toBe(true);
     expect(day[".write"]).toBe("newData.exists()");
+    // „d“ stammt vom entfernten Joker „Doppelt Nachtisch“ und bleibt in den Regeln erlaubt,
+    // damit die Regeln in Firebase nicht neu eingefügt werden müssen
     expect(Object.keys(day).sort()).toEqual(["$other", ".validate", ".write", "d", "n", "s", "t", "x"].sort());
-    // Der Code schickt genau diese Felder
+    // Der Code schickt genau diese Felder (und kein „d“ mehr)
     const cleanRec = HTML.slice(HTML.indexOf("function cleanRec"), HTML.indexOf("function loadDays"));
-    for (const f of ["n:", "t:", "s:", "d:", "x:"]) expect(cleanRec).toContain(f);
+    for (const f of ["n:", "t:", "s:", "x:"]) expect(cleanRec).toContain(f);
+    expect(cleanRec).not.toMatch(/\bd:/);
     expect(HTML).toContain('const DB_PATH = "oma-heidi/days";');
   });
 

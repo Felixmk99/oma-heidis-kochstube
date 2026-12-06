@@ -66,10 +66,6 @@ test.describe("Drehen", () => {
       const res = await spin(page, { via: i % 2 ? "againBtn" : "spinBtn" });
       const p = await pointerItem(page);
       expect(p.name, `Runde ${i + 1}`).toBe(res.name);
-      if (res.mainHidden === false) { // Doppelt Nachtisch → Hauptspeise
-        const main = await spin(page, { via: "mainBtn" });
-        expect((await pointerItem(page)).name, `Runde ${i + 1} Hauptspeise`).toBe(main.name);
-      }
     }
   });
 

@@ -1,7 +1,7 @@
 // Plan („Heute gibt's …“), Verlauf-Chips, von Hand ändern, Datums-Sprüche
 const { test, expect, D, spinTo, days, setDays, planText, chips, closeCard } = require("./helpers");
 
-const rec = (n, extra = {}) => ({ n, t: 1, s: 1, d: 0, x: [n], ...extra });
+const rec = (n, extra = {}) => ({ n, t: 1, s: 1, x: [n], ...extra });
 const pickerTitle = (page) => page.locator("#pickerTitle").textContent();
 const pickerOpen = (page) => page.evaluate(() => document.getElementById("picker").classList.contains("show"));
 
@@ -83,7 +83,7 @@ test.describe("Von Hand ändern", () => {
     await openWith(page, openAt, D(2026, 12, 7, 10), { "2026-12-07": rec("Gulasch") });
     await page.click("#planEdit");
     const picks = await page.locator("#pickerGrid .pick").allTextContents();
-    expect(picks).toHaveLength(24);
+    expect(picks).toHaveLength(25);
     expect(picks.join()).not.toMatch(/Oma entscheidet|Wunschessen|Opa|Nachtisch/);
     await expect(page.locator("#pickerGrid .pick.current")).toHaveText("🍲 Gulasch");
   });
@@ -119,7 +119,7 @@ test.describe("Verlauf (Chips unten)", () => {
   const history = {
     "2026-11-30": rec("Schnitzel"),
     "2026-12-01": rec("Milchreis"),
-    "2026-12-02": rec("Lasagne", { d: 1 }),
+    "2026-12-02": rec("Lasagne", { d: 1 }),   // alter Eintrag mit „Doppelt Nachtisch“ – 🍰 wird nicht mehr gezeigt
     "2026-12-05": rec("Gulasch"),        // Samstag – kein Essenstag
     "2026-12-07": rec("Suppe"),
     "2026-12-08": rec("Bolognese"),      // kommender Essenstag – gehört in den Plan, nicht in den Verlauf
@@ -129,7 +129,7 @@ test.describe("Verlauf (Chips unten)", () => {
     await openWith(page, openAt, D(2026, 12, 7, 16), history);
     expect(await chips(page)).toEqual([
       { text: "🥣 Suppe", date: "Mo., 7.12.", day: "2026-12-07" },
-      { text: "🥧 Lasagne + 🍰", date: "Mi., 2.12.", day: "2026-12-02" },
+      { text: "🥧 Lasagne", date: "Mi., 2.12.", day: "2026-12-02" },
       { text: "🍚 Milchreis", date: "Di., 1.12.", day: "2026-12-01" },
     ]);
     expect(await planText(page)).toBe("📅 Morgen gibt's: 🍝 Bolognese");
@@ -153,7 +153,7 @@ test.describe("Verlauf (Chips unten)", () => {
     const c = await page.evaluate(() => {
       window.__seed(1);
       const out = {};
-      for (let i = 0; i < 3000; i++) { const n = window.__omaRad.ITEMS[window.__omaRad.pickIndex(false)].name; out[n] = (out[n] || 0) + 1; }
+      for (let i = 0; i < 3000; i++) { const n = window.__omaRad.ITEMS[window.__omaRad.pickIndex()].name; out[n] = (out[n] || 0) + 1; }
       return out;
     });
     expect(c["Schnitzel"] || 0).toBe(0);
@@ -166,7 +166,7 @@ test.describe("Verlauf (Chips unten)", () => {
     await page.locator('#chips .chip[data-day="2026-12-02"]').click();
     await page.click("#pickerNone");
     expect((await chips(page))[1]).toEqual({ text: "🚫 Kein Oma-Essen", date: "Mi., 2.12.", day: "2026-12-02" });
-    expect((await days(page))["2026-12-02"]).toMatchObject({ n: "", d: 0 });
+    expect((await days(page))["2026-12-02"]).toMatchObject({ n: "" });
     // aus Versehen? Einfach nochmal antippen
     await page.locator('#chips .chip[data-day="2026-12-02"]').click();
     await expect(page.locator("#pickerGrid .pick.current")).toHaveCount(0);

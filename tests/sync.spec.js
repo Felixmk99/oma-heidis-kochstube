@@ -13,8 +13,8 @@ test.describe("Gemeinsamer Verlauf", () => {
     await spinTo(page, "Gulasch");
     await expect.poll(() => db.days["2026-12-07"]).toBeTruthy();
     const r = db.days["2026-12-07"];
-    expect(Object.keys(r).sort()).toEqual(["d", "n", "s", "t", "x"]);
-    expect(r).toMatchObject({ n: "Gulasch", s: 1, d: 0, x: ["Gulasch"] });
+    expect(Object.keys(r).sort()).toEqual(["n", "s", "t", "x"]);
+    expect(r).toMatchObject({ n: "Gulasch", s: 1, x: ["Gulasch"] });
     expect(r.t).toBeGreaterThanOrEqual(MON(9).getTime());
     await expect.poll(async () => (await days(page))["2026-12-07"].p).toBeUndefined();
     expect(db.requests.filter((q) => !/^(GET|PUT) /.test(q)), "nur lesen und schreiben, nie löschen").toEqual([]);
@@ -109,7 +109,7 @@ test.describe("Gemeinsamer Verlauf", () => {
 
   test("Korrektur von Hand erreicht auch Omas Handy", async ({ page, openAt, newDevice, db }) => {
     await openAt(page, D(2026, 12, 7, 16));
-    await setDays(page, { "2026-12-07": { n: "Gulasch", t: 1, s: 1, d: 0, x: ["Gulasch"], p: 1 } });
+    await setDays(page, { "2026-12-07": { n: "Gulasch", t: 1, s: 1, x: ["Gulasch"], p: 1 } });
     await openAt(page, D(2026, 12, 7, 16), { reload: true });
     await expect.poll(() => db.days["2026-12-07"]).toBeTruthy();
     await page.locator('#chips .chip[data-day="2026-12-07"]').click();
@@ -165,7 +165,7 @@ test.describe("Gemeinsamer Verlauf", () => {
     await expect.poll(() => syncText(page)).toBe(OK);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     expect(await page.locator("img, b").count()).toBe(0);
-    expect((await chips(page)).map((c) => c.text)).toEqual(["🍚 Milchreis + 🍰"]);
+    expect((await chips(page)).map((c) => c.text)).toEqual(["🍚 Milchreis"]);
     const local = await days(page);
     expect(Object.keys(local).sort()).toEqual(["2026-12-01", "2026-12-02", "2026-12-07"]);
     for (const r of Object.values(local)) {
@@ -180,12 +180,27 @@ test.describe("Gemeinsamer Verlauf", () => {
     await expect.poll(() => db.days["2026-12-07"].n).toBe("Suppe");
   });
 
+  test("Alte Einträge vom früheren Joker „Doppelt Nachtisch“ stören nicht und lösen kein Hochladen aus", async ({ page, openAt, db }) => {
+    db.days = {
+      "2026-12-01": { n: "Lasagne", t: 5, s: 1, d: 1, x: ["Doppelt Nachtisch", "Lasagne"] },
+      "2026-12-02": { n: "Doppelt Nachtisch", t: 6, s: 1, d: 1, x: ["Doppelt Nachtisch"] },
+    };
+    await openAt(page, MON(9));
+    await expect.poll(() => syncText(page)).toBe(OK);
+    expect((await chips(page)).map((c) => c.text), "unbekannter Joker wird übersprungen").toEqual(["🥧 Lasagne"]);
+    expect(db.requests.filter((q) => q.startsWith("PUT")), "nichts wird umgeschrieben").toEqual([]);
+    const res = await spinTo(page, "Gulasch");
+    expect(res.quip).not.toContain("Nachtisch");
+    await expect.poll(() => db.days["2026-12-07"]).toBeTruthy();
+    expect(db.requests.filter((q) => q.startsWith("PUT"))).toEqual(["PUT /oma-heidi/days/2026-12-07.json"]);
+  });
+
   test("Viele Tage auf dem Server: nur die letzten 150 werden geladen", async ({ page, openAt, db }) => {
     const d = new Date(2025, 0, 6);
     while (d < new Date(2026, 11, 7)) {
       if ([1, 2, 3].includes(d.getDay())) {
         const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-        db.days[k] = { n: "Gulasch", t: d.getTime(), s: 1, d: 0, x: ["Gulasch"] };
+        db.days[k] = { n: "Gulasch", t: d.getTime(), s: 1, x: ["Gulasch"] };
       }
       d.setDate(d.getDate() + 1);
     }

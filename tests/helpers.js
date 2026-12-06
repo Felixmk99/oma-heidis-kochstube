@@ -218,12 +218,11 @@ async function readResult(page) {
       wa: decodeURIComponent(($("waBtn").getAttribute("href") || "").replace("https://wa.me/?text=", "")),
       waHidden: $("waBtn").hidden,
       againHidden: $("againBtn").hidden,
-      mainHidden: $("mainBtn").hidden,
     };
   });
 }
 
-// Dreht und wartet aufs Ergebnis. `via` = Knopf-ID (spinBtn, hub, againBtn, mainBtn)
+// Dreht und wartet aufs Ergebnis. `via` = Knopf-ID (spinBtn, hub, againBtn)
 async function spin(page, { via = "spinBtn", queue } = {}) {
   if (queue) await page.evaluate((q) => window.__queue(q), queue);
   await page.evaluate((id) => document.getElementById(id).click(), via);
@@ -231,30 +230,24 @@ async function spin(page, { via = "spinBtn", queue } = {}) {
 }
 
 // Findet eine Zufallszahl, bei der pickIndex genau dieses Feld wählt
-async function randomFor(page, name, mainOnly = false) {
-  return page.evaluate(([name, mainOnly]) => {
+async function randomFor(page, name) {
+  return page.evaluate((name) => {
     const { ITEMS, pickIndex } = window.__omaRad;
     const want = ITEMS.findIndex((x) => x.name === name);
     for (let i = 0; i < 4000; i++) {
       const r = (i + 0.5) / 4000;
       window.__clearQueue();
       window.__queue([r]);
-      if (pickIndex(mainOnly) === want) { window.__clearQueue(); return r; }
+      if (pickIndex() === want) { window.__clearQueue(); return r; }
     }
     window.__clearQueue();
     return null;
-  }, [name, mainOnly]);
+  }, name);
 }
 
 // Dreht so, dass garantiert `name` herauskommt
 async function spinTo(page, name, opts = {}) {
-  const mainOnly = await page.evaluate(() => {
-    const k = window.__omaRad.lunchKeyOf(Date.now());
-    const rec = window.__omaRad.loadDays()[k];
-    const item = rec && window.__omaRad.ITEMS.find((x) => x.name === rec.n);
-    return !!((item && item.joker === "dessert") || (rec && rec.d));
-  });
-  const r = await randomFor(page, name, mainOnly);
+  const r = await randomFor(page, name);
   expect(r, `"${name}" ist gerade nicht auslosbar`).not.toBeNull();
   return spin(page, { ...opts, queue: [r, ...(opts.after || [])] });
 }

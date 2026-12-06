@@ -58,7 +58,7 @@ test.describe("Gesperrter oder voller Speicher", () => {
     await openAt(page, MONDAY);
     const r = await page.evaluate(() => {
       const { ITEMS, pickIndex } = window.__omaRad;
-      return ITEMS[pickIndex(false)].name.length > 0;
+      return ITEMS[pickIndex()].name.length > 0;
     });
     expect(r).toBe(true);
     await page.evaluate(() => document.getElementById("spinBtn").click());
@@ -103,7 +103,7 @@ test.describe("Ungewöhnliche Bedienung", () => {
   test("Dauer-Drehen am selben Tag (über 100×): immer ein Ergebnis, Datenbank-Regeln eingehalten", async ({ page, openAt, db }) => {
     await openAt(page, MONDAY);
     const all = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => x.name));
-    await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 98, d: 0, x: all.slice(-30), p: 1 } });
+    await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 98, x: all.slice(-30), p: 1 } });
     await openAt(page, MONDAY, { reload: true });
     await page.evaluate(() => window.__seed(17));
     for (let i = 0; i < 3; i++) {
@@ -122,7 +122,7 @@ test.describe("Ungewöhnliche Bedienung", () => {
       const t = new Date(2024, 0, 1);
       for (let i = 0; i < 400; i++) {
         const k = window.__omaRad.dayKeyOf(t.getTime());
-        d[k] = { n: "Gulasch", t: 1, s: 1, d: 0, x: ["Gulasch"] };
+        d[k] = { n: "Gulasch", t: 1, s: 1, x: ["Gulasch"] };
         t.setDate(t.getDate() + 1);
       }
       window.__omaRad.saveDays(d);
