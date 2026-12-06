@@ -7,11 +7,14 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
 
 ## Was die Seite kann
 
-- Glücksrad mit allen Gerichten aus Omas Liste, zufällig ausgewählt
-- Die letzten 3 Gerichte kommen nicht direkt nochmal dran
-- Ergebnis mit einem Knopf per WhatsApp verschicken
-- Für das iPhone gemacht (lässt sich auch zum Home-Bildschirm hinzufügen)
-- Schnee, Lichterkette, Konfetti und „Jingle Bells“ (Ton oben rechts abschaltbar)
+- **Glücksrad** mit allen Gerichten aus Omas Liste
+- **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war (oder heute schon gedreht wurde), kommt nicht
+- **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
+  (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
+- **Joker-Felder** (golden, je ca. 3,5 %): 👵 Oma entscheidet · 🌟 Wunschessen · 🍰 Doppelt Nachtisch (danach wird die Hauptspeise gedreht)
+- **Spannung:** Meistens bleibt das Rad erst knapp vor dem Ziel stehen, wackelt … und rutscht dann doch noch ein Feld weiter
+- **Gemeinsamer Verlauf** für Oma und Enkel (optional, siehe unten)
+- Ergebnis per **WhatsApp** verschicken, fürs **iPhone** gemacht, Schnee, Lichterkette, Konfetti und „Jingle Bells“
 
 ## Gerichte ändern
 
@@ -22,8 +25,22 @@ In `index.html` die Liste `DISHES` bearbeiten. Jede Zeile ist ein Gericht:
 ```
 
 `name` = Name, `e` = Emoji, `q` = Spruch, optional `short` = kürzerer Name fürs Rad.
-Das Rad passt sich automatisch an die Anzahl der Gerichte an.
+Das Rad passt sich automatisch an. Die Joker stehen direkt darunter in `JOKERS`.
 
-## Online stellen (GitHub Pages)
+## Gemeinsamer Verlauf (Firebase, kostenlos)
 
-Settings → Pages → *Deploy from a branch* → Branch `main`, Ordner `/ (root)` → Save.
+Ohne Einrichtung merkt sich jedes Handy seinen eigenen Verlauf.
+Für einen gemeinsamen Verlauf:
+
+1. Auf https://console.firebase.google.com ein Projekt anlegen (Google Analytics nicht nötig).
+2. **Realtime Database** erstellen (Standort Belgien / `europe-west1`, „gesperrter Modus“).
+3. Im Tab **Regeln** den Inhalt von [`firebase-regeln.json`](firebase-regeln.json) einfügen → **Veröffentlichen**.
+4. Die Datenbank-Adresse (z. B. `https://…-default-rtdb.europe-west1.firebasedatabase.app`)
+   in `index.html` bei `SHARED_DB_URL` eintragen.
+
+Gespeichert werden nur Datum, Gericht und Anzahl der Drehungen.
+
+## Online stellen
+
+GitHub Pages: Settings → Pages → *Deploy from a branch* → `main`, `/ (root)`.
+Jede Änderung auf `main` ist nach ca. 1–2 Minuten live.

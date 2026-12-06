@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "oma-heidi": {
+      "days": {
+        ".read": true,
+        "$day": {
+          ".write": "newData.exists()",
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.hasChildren(['n', 't'])",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "t": { ".validate": "newData.isNumber()" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
+          "d": { ".validate": "newData.isNumber()" },
+          "x": {
+            "$i": { ".validate": "newData.isString() && newData.val().length <= 60" }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

@@ -487,6 +487,7 @@
     line-height: 1.05;
     color: var(--red-dark);
   }
+  .dish-name:focus { outline: none; }
   .quip {
     margin-top: 10px;
     font-size: 16px;
@@ -516,6 +517,28 @@
     background: transparent;
     color: var(--red-dark);
     border: 2px solid rgba(140, 28, 23, .35);
+  }
+
+  [hidden] { display: none !important; }
+  .btn-main {
+    background: linear-gradient(180deg, #e2473f 0%, var(--red) 50%, #a5221d 100%);
+    color: #fff;
+    box-shadow: 0 4px 0 #5f100c;
+  }
+  .btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #5f100c; }
+  .sync-state {
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(255, 246, 230, .55);
+  }
+  .sync-state:empty { display: none; }
+  .menu-jokers {
+    margin: -6px 18px 18px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(58, 36, 22, .25);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #7a5a40;
   }
 
   .sr-only {
@@ -579,11 +602,13 @@
   <section class="history" id="history" hidden>
     <h2>Zuletzt bei Oma</h2>
     <div class="chips" id="chips"></div>
+    <p class="sync-state" id="syncState"></p>
   </section>
 
   <details class="menu">
     <summary><span>📜 Omas Speisekarte</span><small id="menuCount"></small></summary>
     <ul id="menuList"></ul>
+    <p class="menu-jokers" id="menuJokers"></p>
   </details>
 
   <footer>
@@ -607,6 +632,7 @@
           <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.9 1.2 1.3-3.7-.3-.4c-1.2-1.7-1.8-3.6-1.8-5.6C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.3 16 26.3zm6-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
           Per WhatsApp schicken
         </a>
+        <button class="btn btn-main" id="mainBtn" type="button" hidden>🎡 Hauptspeise drehen</button>
         <button class="btn btn-again" id="againBtn" type="button">🎲 Nochmal drehen (pssst…)</button>
       </div>
     </div>
@@ -654,7 +680,40 @@
     { name: "Reiberdatschi",          e: "🍎", q: "Mit Apfelmus. Alles andere is a Schmarrn." },
   ];
 
-  const N = DISHES.length;
+  // ---------------------------------------------------------------
+  // Joker-Felder (goldene Sonderfelder auf dem Rad)
+  // ---------------------------------------------------------------
+  const JOKERS = [
+    { name: "Oma entscheidet", e: "👵", joker: "oma",
+      q: "Heute hat die Küchenchefin freie Hand. Widerspruch zwecklos!" },
+    { name: "Wunschessen", e: "🌟", joker: "wish",
+      q: "Der Enkel darf sich was wünschen … und muss jetzt doch selber überlegen. Pech gehabt! 😅" },
+    { name: "Doppelt Nachtisch", short: "2× Nachtisch", e: "🍰", joker: "dessert",
+      q: "Zwei Nachtische! Und damit keiner hungrig bleibt, wird jetzt noch die Hauptspeise gedreht." },
+  ];
+  const JOKER_CHANCE = 0.035;   // Wahrscheinlichkeit pro Joker-Feld (alle drei zusammen ca. 10 %)
+  const NO_REPEAT_DAYS = 2;     // Gerichte der letzten 2 Essenstage kommen nicht dran
+
+  // ---------------------------------------------------------------
+  // Gemeinsamer Verlauf (Firebase Realtime Database, kostenlos).
+  // Leer lassen = Verlauf nur auf dem jeweiligen Handy.
+  // ---------------------------------------------------------------
+  const SHARED_DB_URL = "";
+  const DB_PATH = "oma-heidi/days";
+
+  // Rad: Gerichte gleichmäßig verteilt, dazwischen die Joker
+  const ITEMS = [];
+  (() => {
+    const per = Math.ceil(DISHES.length / JOKERS.length);
+    let j = 0;
+    DISHES.forEach((d, i) => {
+      ITEMS.push(d);
+      if ((i + 1) % per === 0 && j < JOKERS.length) ITEMS.push(JOKERS[j++]);
+    });
+    while (j < JOKERS.length) ITEMS.push(JOKERS[j++]);
+  })();
+
+  const N = ITEMS.length;
   const SEG = 360 / N;
   const R = 186;                       // Radius der Segmente
   const COLORS = [
@@ -662,8 +721,10 @@
     { fill: "#fdf1dc", text: "#8c1c17" },
     { fill: "#1f7a4d", text: "#fff6e6" },
   ];
+  const JOKER_COLOR = { fill: "#f2c14e", text: "#7a1712" };
   const SVGNS = "http://www.w3.org/2000/svg";
-  const STORE_KEY = "omaHeidi.history.v1";
+  const DAYS_KEY = "omaHeidi.days.v1";
+  const OLD_KEY = "omaHeidi.history.v1";
   const SOUND_KEY = "omaHeidi.sound.v1";
   const PAGE_URL = location.origin + location.pathname;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -679,6 +740,7 @@
     const a = (deg * Math.PI) / 180;
     return [r * Math.sin(a), -r * Math.cos(a)];
   };
+  const mod = (a, m) => ((a % m) + m) % m;
 
   // ---------------- Rad zeichnen ----------------
   const disk = $("disk");
@@ -691,8 +753,9 @@
     el("stop", { offset: "0.72", "stop-color": "#000", "stop-opacity": "0" }, shine);
     el("stop", { offset: "1", "stop-color": "#000", "stop-opacity": "0.22" }, shine);
 
-    DISHES.forEach((d, i) => {
-      const c = COLORS[i % COLORS.length];
+    let dishNo = 0;
+    ITEMS.forEach((d, i) => {
+      const c = d.joker ? JOKER_COLOR : COLORS[dishNo++ % COLORS.length];
       const a0 = i * SEG, a1 = (i + 1) * SEG;
       const [x0, y0] = polar(a0, R);
       const [x1, y1] = polar(a1, R);
@@ -792,59 +855,239 @@
       li.textContent = `${d.e} ${d.name}`;
       ul.appendChild(li);
     });
-    $("menuCount").textContent = `${N} Gerichte`;
+    $("menuCount").textContent = `${DISHES.length} Gerichte`;
+    $("menuJokers").textContent = "Dazu " + JOKERS.length + " goldene Joker-Felder: " +
+      JOKERS.map((j) => `${j.e} ${j.name}`).join(" · ");
   }
 
-  // ---------------- Speicher (Verlauf) ----------------
-  function loadHistory() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; }
+  // ---------------- Verlauf: ein Eintrag pro Tag ----------------
+  // Tag "2026-12-07": { n: Ergebnis des Tages, t: Zeitpunkt, s: Anzahl Drehungen,
+  //                     d: 1 = doppelt Nachtisch, x: alle Ergebnisse des Tages }
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayKeyOf = (t) => {
+    const d = new Date(t);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const dayNum = (key) => {
+    const [y, m, d] = key.split("-").map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+  };
+  const isDayKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  const findItem = (name) => ITEMS.find((x) => x.name === name);
+
+  // Daten (auch aus dem Internet) nur in sauberer Form übernehmen
+  function cleanRec(r) {
+    if (!r || typeof r !== "object") return null;
+    const xs = Array.isArray(r.x) ? r.x : (r.x && typeof r.x === "object" ? Object.values(r.x) : []);
+    return {
+      n: typeof r.n === "string" ? r.n.slice(0, 60) : "",
+      t: Number(r.t) || 0,
+      s: Math.max(0, Math.min(99, Math.floor(Number(r.s) || 0))),
+      d: r.d ? 1 : 0,
+      x: xs.filter((v) => typeof v === "string").map((v) => v.slice(0, 60)).slice(-30),
+    };
   }
-  function saveHistory(h) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(h.slice(-30))); } catch (e) {}
+
+  function loadDays() {
+    let days = null;
+    try { days = JSON.parse(localStorage.getItem(DAYS_KEY)); } catch (e) {}
+    if (!days || typeof days !== "object") {
+      days = {};
+      // Ältere Version der Seite: einzelne Drehungen → nach Tagen zusammenfassen
+      try {
+        (JSON.parse(localStorage.getItem(OLD_KEY)) || []).forEach((h) => {
+          const k = dayKeyOf(h.t);
+          const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
+          r.n = h.n; r.t = h.t; r.s++; r.x.push(h.n);
+          days[k] = r;
+        });
+      } catch (e) {}
+    }
+    return days;
   }
-  const dayKey = (t) => new Date(t).toDateString();
+
+  function saveDays(days) {
+    const out = {};
+    Object.keys(days).filter(isDayKey).sort().slice(-150).forEach((k) => { out[k] = days[k]; });
+    try { localStorage.setItem(DAYS_KEY, JSON.stringify(out)); } catch (e) {}
+  }
+
+  // Zwei Stände desselben Tages zusammenführen (z. B. Omas Handy + dein Handy)
+  function mergeRec(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const newer = (b.t || 0) >= (a.t || 0) ? b : a;
+    return {
+      n: newer.n,
+      t: newer.t,
+      s: Math.max(a.s || 0, b.s || 0),
+      d: newer.d ? 1 : 0,
+      x: [...new Set([...(a.x || []), ...(b.x || [])])].slice(-30),
+    };
+  }
+  const sameRec = (a, b) => JSON.stringify(cleanRec(a)) === JSON.stringify(cleanRec(b));
 
   function renderHistory() {
-    const h = loadHistory().slice().reverse();
-    const seen = new Set();
-    const items = [];
-    for (const entry of h) {           // pro Tag nur das letzte Ergebnis zeigen
-      const k = dayKey(entry.t);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      const d = DISHES.find((x) => x.name === entry.n);
-      if (d) items.push({ d, t: entry.t });
-      if (items.length === 3) break;
-    }
+    const days = loadDays();
+    const keys = Object.keys(days).filter(isDayKey).sort().reverse();
     const chips = $("chips");
     chips.innerHTML = "";
-    items.forEach(({ d, t }) => {
+    let shown = 0;
+    for (const k of keys) {
+      const rec = days[k];
+      const item = findItem(rec.n);
+      if (!item) continue;
       const s = document.createElement("span");
       s.className = "chip";
-      const date = new Date(t).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
-      s.textContent = `${d.e} ${d.name}`;
+      s.textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰" : "");
       const small = document.createElement("small");
-      small.textContent = date;
+      const [y, m, d] = k.split("-").map(Number);
+      small.textContent = new Date(y, m - 1, d).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
       s.appendChild(small);
       chips.appendChild(s);
-    });
-    $("history").hidden = items.length === 0;
+      if (++shown === 3) break;
+    }
+    $("history").hidden = shown === 0 && !SHARED_DB_URL;
   }
 
-  // Zufällig wählen – aber nicht die letzten 3 Gerichte nochmal
-  function pickIndex() {
-    const recent = new Set(loadHistory().slice(-3).map((x) => x.n));
-    const pool = DISHES.map((d, i) => i).filter((i) => !recent.has(DISHES[i].name));
-    const list = pool.length ? pool : DISHES.map((d, i) => i);
-    let r;
+  // ---------------- Zufall ----------------
+  function rand() {
     if (window.crypto && crypto.getRandomValues) {
       const buf = new Uint32Array(1);
       crypto.getRandomValues(buf);
-      r = buf[0] / 4294967296;
-    } else {
-      r = Math.random();
+      return buf[0] / 4294967296;
     }
-    return list[Math.floor(r * list.length)];
+    return Math.random();
+  }
+
+  // Wählt das nächste Feld:
+  //  • nichts, was heute schon dran war oder an den letzten 2 Essenstagen
+  //  • Gerichte, die es lange nicht gab, haben deutlich bessere Chancen
+  //  • jedes Joker-Feld hat eine feste kleine Chance
+  function pickIndex(bonus, now = Date.now()) {
+    const days = loadDays();
+    const today = dayKeyOf(now);
+    const todayNum = dayNum(today);
+    const blocked = new Set((days[today] && days[today].x) || []);
+    Object.keys(days).filter((k) => isDayKey(k) && k < today).sort().slice(-NO_REPEAT_DAYS)
+      .forEach((k) => { if (days[k].n) blocked.add(days[k].n); });
+
+    const lastEaten = {};
+    Object.keys(days).filter(isDayKey).sort().forEach((k) => { if (days[k].n) lastEaten[days[k].n] = k; });
+    // Gewicht wächst mit der Zeit: 1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× …
+    // Noch nie gegessen zählt wie „vor 7 Wochen“.
+    const weight = (item) => {
+      const k = lastEaten[item.name];
+      const daysAgo = k ? Math.max(0, todayNum - dayNum(k)) : 49;
+      return Math.pow(1 + daysAgo / 7, 2);
+    };
+
+    const all = ITEMS.map((it, i) => i);
+    let dishes = all.filter((i) => !ITEMS[i].joker && !blocked.has(ITEMS[i].name));
+    if (!dishes.length) {
+      // Notfall (unzählige Male gedreht): nur das letzte Ergebnis sperren
+      const lastName = days[today] && days[today].n;
+      dishes = all.filter((i) => !ITEMS[i].joker && ITEMS[i].name !== lastName);
+    }
+    const jokers = bonus ? [] : all.filter((i) => ITEMS[i].joker && !blocked.has(ITEMS[i].name));
+
+    let r = rand();
+    for (const i of jokers) {
+      if (r < JOKER_CHANCE) return i;
+      r -= JOKER_CHANCE;
+    }
+    const total = dishes.reduce((s, i) => s + weight(ITEMS[i]), 0);
+    let x = (r / (1 - jokers.length * JOKER_CHANCE)) * total;
+    for (const i of dishes) {
+      x -= weight(ITEMS[i]);
+      if (x < 0) return i;
+    }
+    return dishes[dishes.length - 1];
+  }
+
+  // ---------------- Ergebnis speichern + abgleichen ----------------
+  function recordResult(item, bonus) {
+    const days = loadDays();
+    const k = dayKeyOf(Date.now());
+    const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
+    r.x = (r.x || []).concat(item.name).slice(-30);
+    if (bonus) {
+      r.d = 1;
+    } else {
+      r.s = (r.s || 0) + 1;
+      r.d = item.joker === "dessert" ? 1 : 0;
+    }
+    r.n = item.name;
+    r.t = Date.now();
+    r.p = 1;                     // muss noch hochgeladen werden
+    days[k] = r;
+    saveDays(days);
+    renderHistory();
+    pushPending();
+    return r;
+  }
+
+  function setSync(state) {
+    const txt = {
+      local: "",
+      loading: "🔗 Gemeinsamer Verlauf wird geladen …",
+      ok: "🔗 Gemeinsamer Verlauf mit Oma",
+      offline: "📴 Gerade keine Verbindung – wird später abgeglichen",
+    }[state];
+    $("syncState").textContent = txt || "";
+  }
+
+  async function syncFromServer() {
+    if (!SHARED_DB_URL || spinning) return;
+    try {
+      const res = await fetch(`${SHARED_DB_URL}/${DB_PATH}.json?orderBy=%22%24key%22&limitToLast=60`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const remote = (await res.json()) || {};
+      const days = loadDays();
+      for (const k of Object.keys(remote)) {
+        if (!isDayKey(k)) continue;
+        const rr = cleanRec(remote[k]);
+        if (!rr) continue;
+        const merged = mergeRec(days[k] && cleanRec(days[k]), rr);
+        const needsPush = !sameRec(merged, rr);
+        days[k] = Object.assign(merged, needsPush ? { p: 1 } : {});
+      }
+      saveDays(days);
+      renderHistory();
+      setSync("ok");
+      pushPending();
+    } catch (e) {
+      setSync("offline");
+    }
+  }
+
+  let pushing = false;
+  async function pushPending() {
+    if (!SHARED_DB_URL || pushing) return;
+    pushing = true;
+    try {
+      const all = loadDays();
+      const keys = Object.keys(all).filter((k) => isDayKey(k) && all[k].p);
+      for (const k of keys) {
+        const url = `${SHARED_DB_URL}/${DB_PATH}/${k}.json`;
+        // vorher kurz nachsehen, ob Oma am selben Tag schon gedreht hat
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const local = cleanRec(loadDays()[k]);
+        const merged = mergeRec(local, cleanRec(await res.json()));
+        const put = await fetch(url, { method: "PUT", body: JSON.stringify(cleanRec(merged)) });
+        if (!put.ok) throw new Error("HTTP " + put.status);
+        const days = loadDays();
+        const stillSame = days[k] && days[k].t === local.t;
+        days[k] = Object.assign(cleanRec(mergeRec(cleanRec(days[k]), merged)), stillSame ? {} : { p: 1 });
+        saveDays(days);
+      }
+      renderHistory();
+      setSync("ok");
+    } catch (e) {
+      setSync("offline");
+    }
+    pushing = false;
   }
 
   // ---------------- Ton ----------------
@@ -971,7 +1214,11 @@
   let rotation = 0;
   let spinning = false;
 
-  function spin() {
+  const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function spin(bonus) {
+    bonus = bonus === true;
     if (spinning) return;
     ensureAudio();
     closeResult(true);
@@ -980,24 +1227,44 @@
     spinBtn.disabled = true;
     spinBtn.textContent = "🎅 Dreht sich…";
 
-    const idx = pickIndex();
-    const center = idx * SEG + SEG / 2;
-    const jitter = (Math.random() - 0.5) * SEG * 0.7;
-    const target = (((-(center + jitter)) % 360) + 360) % 360;
-    const current = ((rotation % 360) + 360) % 360;
-    let delta = target - current;
+    const idx = pickIndex(bonus);
+
+    // Feld idx steht unter dem Löffel, solange die Drehung zwischen
+    // -(idx+1)·SEG und -idx·SEG liegt. "entry" ist die Kante, an der es ankommt.
+    const entry = -(idx + 1) * SEG;
+    // Spannung: Meistens bleibt das Rad zuerst knapp VOR dem Ziel stehen,
+    // wackelt kurz … und rutscht dann doch noch ein Feld weiter.
+    const tease = !reduceMotion && Math.random() < 0.7;
+    const inside = tease ? SEG * (0.14 + rand() * 0.22) : SEG * (0.15 + rand() * 0.7);
+    const gap = tease ? SEG * (0.1 + rand() * 0.12) : 0;
+
+    let delta = mod(entry + inside, 360) - mod(rotation, 360);
     if (delta < 0) delta += 360;
-    const turns = reduceMotion ? 1 : 6 + Math.floor(Math.random() * 3);
+    const turns = reduceMotion ? 1 : (bonus ? 4 : 6) + Math.floor(rand() * 3);
     const start = rotation;
-    const end = rotation + turns * 360 + delta;
-    const dur = reduceMotion ? 1200 : 5200 + Math.random() * 1300;
+    const end = start + turns * 360 + delta;
+    const stop1 = tease ? end - inside - gap : end;    // Halt kurz vor der Kante
+    const dur1 = reduceMotion ? 1200 : (tease ? 4600 : 5200) + rand() * 1200;
+    const hold = tease ? 700 : 0;                       // Wackeln
+    const dur3 = tease ? 1150 : 0;                      // Weiterrutschen
+    const wobble = gap * 0.4;                           // bleibt sicher vor der Kante
+    const total = dur1 + hold + dur3;
     const t0 = performance.now();
     let lastSeg = Math.floor(start / SEG);
-    const ease = (t) => 1 - Math.pow(1 - t, 4);
+
+    function rotationAt(e) {
+      if (e < dur1) return start + (stop1 - start) * easeOut(e / dur1);
+      if (e < dur1 + hold) {
+        const u = (e - dur1) / hold;
+        return stop1 + wobble * Math.sin(u * Math.PI * 3) * (1 - u);
+      }
+      if (e < total) return stop1 + (end - stop1) * easeInOut((e - dur1 - hold) / dur3);
+      return end;
+    }
 
     function frameStep(now) {
-      const p = Math.min(1, (now - t0) / dur);
-      rotation = start + (end - start) * ease(p);
+      const e = now - t0;
+      rotation = rotationAt(e);
       disk.style.transform = `rotate(${rotation}deg)`;
       const s = Math.floor(rotation / SEG);
       if (s !== lastSeg) {
@@ -1007,29 +1274,25 @@
         void spoon.getBoundingClientRect();
         spoon.classList.add("flick");
       }
-      if (p < 1) {
+      if (e < total) {
         requestAnimationFrame(frameStep);
       } else {
-        finish(idx);
+        rotation = end;
+        disk.style.transform = `rotate(${rotation}deg)`;
+        finish(idx, bonus);
       }
     }
     requestAnimationFrame(frameStep);
   }
 
-  function finish(idx) {
+  function finish(idx, bonus) {
     spinning = false;
     wheelArea.classList.remove("spinning");
     spinBtn.disabled = false;
     spinBtn.textContent = "🎄 Rad drehen!";
-
-    const d = DISHES[idx];
-    const h = loadHistory();
-    const today = dayKey(Date.now());
-    const spinsToday = h.filter((x) => dayKey(x.t) === today).length + 1;
-    h.push({ n: d.name, t: Date.now() });
-    saveHistory(h);
-    renderHistory();
-    showResult(d, spinsToday);
+    const item = ITEMS[idx];
+    const rec = recordResult(item, bonus);
+    showResult(item, rec, bonus);
   }
 
   // ---------------- Ergebnis ----------------
@@ -1041,17 +1304,28 @@
     "Oma Heidi sieht alles 👀 Letztes Wort:",
   ];
 
-  function showResult(d, spinsToday) {
-    $("verdict").textContent = VERDICTS[Math.min(spinsToday, VERDICTS.length) - 1];
-    $("dishEmoji").textContent = d.e;
-    $("dishName").textContent = d.name;
-    $("quip").textContent = d.q;
-    $("live").textContent = `Heute gibt's ${d.name}.`;
+  function showResult(item, rec, bonus) {
+    let verdict = VERDICTS[Math.min(Math.max(rec.s, 1), VERDICTS.length) - 1];
+    if (item.joker) verdict = "🃏 JOKER! 🃏";
+    if (bonus) verdict = "Und als Hauptspeise gibt's:";
+    $("verdict").textContent = verdict;
+    $("dishEmoji").textContent = item.e;
+    $("dishName").textContent = item.name + (item.joker ? "!" : "");
+    $("quip").textContent = bonus ? `${item.q} Plus doppelt Nachtisch! 🍰🍰` : item.q;
+    $("live").textContent = item.joker ? `Joker: ${item.name}.` : `Heute gibt's ${item.name}.`;
 
+    const needsMain = item.joker === "dessert";
+    $("mainBtn").hidden = !needsMain;
+    $("waBtn").hidden = needsMain;
+    $("againBtn").hidden = needsMain;
+
+    const head = item.joker
+      ? `🃏 Joker: ${item.e} *${item.name}*!`
+      : `${item.e} *${item.name}* ${item.e}` + (rec.d ? "\n+ doppelt Nachtisch 🍰🍰" : "");
     const msg =
       `🎄 Oma Heidis Weihnachts-Kochstube hat entschieden:\n\n` +
-      `${d.e} *${d.name}* ${d.e}\n\n` +
-      `„${d.q}“\n\n` +
+      `${head}\n\n` +
+      `„${item.q}“\n\n` +
       `Selber drehen 👉 ${PAGE_URL}`;
     $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
 
@@ -1201,6 +1475,8 @@
     $("sharePage").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   }
 
+  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, loadDays, saveDays };
+
   // ---------------- Start ----------------
   buildFrame();
   buildWheel();
@@ -1210,14 +1486,22 @@
   setNote();
   setupShare();
   updateSoundBtn();
+  if (SHARED_DB_URL) {
+    setSync("loading");
+    syncFromServer();
+    // beim Zurückkehren zur Seite und jede Minute neu abgleichen
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFromServer(); });
+    setInterval(() => { if (!document.hidden) syncFromServer(); }, 60000);
+  }
   initSnow();
   requestAnimationFrame(drawSnow);
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
 
-  spinBtn.addEventListener("click", spin);
-  $("hub").addEventListener("click", spin);
-  $("againBtn").addEventListener("click", spin);
+  spinBtn.addEventListener("click", () => spin(false));
+  $("hub").addEventListener("click", () => spin(false));
+  $("againBtn").addEventListener("click", () => spin(false));
+  $("mainBtn").addEventListener("click", () => spin(true));
   $("closeBtn").addEventListener("click", () => closeResult());
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeResult(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeResult(); });
