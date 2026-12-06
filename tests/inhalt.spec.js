@@ -51,13 +51,16 @@ test.describe("Inhalt und Daten", () => {
   test("Rad: jede Beschriftung passt zwischen Mitte und Emoji", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
     await page.evaluate(() => document.fonts && document.fonts.ready);
-    const labels = await page.evaluate(() => [...document.querySelectorAll("#disk text[text-anchor='end']")].map((t) => ({
-      text: t.textContent, len: t.getComputedTextLength(), size: parseFloat(t.getAttribute("font-size")),
-    })));
+    // Beschriftung endet bei 150 (vor dem Emoji); die goldene Mitte reicht bis ca. 63 – Platz ab 72
+    const labels = await page.evaluate(() => [...document.querySelectorAll("#disk text[text-anchor='end']")].map((t) => {
+      const b = t.getBBox();
+      return { text: t.textContent, start: b.x, end: b.x + b.width, size: parseFloat(t.getAttribute("font-size")) };
+    }));
     expect(labels.length).toBe(28);
     for (const l of labels) {
       expect(l.size, `"${l.text}" zu klein`).toBeGreaterThanOrEqual(9.5);
-      expect(l.len, `"${l.text}" ragt in die Mitte`).toBeLessThanOrEqual(80);
+      expect(l.start, `"${l.text}" ragt in die Mitte`).toBeGreaterThanOrEqual(71);
+      expect(l.end, `"${l.text}" ragt ins Emoji (beginnt bei ca. 157)`).toBeLessThanOrEqual(154);
     }
   });
 

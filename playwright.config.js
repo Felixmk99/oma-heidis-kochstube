@@ -1,6 +1,7 @@
 // Automatische Tests für Oma Heidis Weihnachts-Kochstube.
 //   npm test               → alle Tests (in GitHub Actions auch mit WebKit = Safari/iPhone)
 //   npm run test:chromium  → nur Chromium (schneller, z. B. vor jedem Hochladen)
+//   ECHTE_SCHRIFT=1 npm run test:chromium → mit den echten Google-Schriften (braucht Internet)
 const { defineConfig, devices } = require("@playwright/test");
 
 const withWebkit = !!(process.env.CI || process.env.WEBKIT);
@@ -11,6 +12,7 @@ module.exports = defineConfig({
   timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  workers: process.env.CI ? 4 : "75%",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],

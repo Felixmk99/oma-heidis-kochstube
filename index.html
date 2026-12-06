@@ -902,10 +902,18 @@
     const maxLen = 150 - 72;
     labels.forEach((t) => {
       t.setAttribute("font-size", "15");
+      t.removeAttribute("textLength");
+      t.removeAttribute("lengthAdjust");
       let len = 0;
       try { len = t.getComputedTextLength(); } catch (e) { return; }
       if (len > maxLen) {
-        t.setAttribute("font-size", Math.max(9.5, 15 * maxLen / len).toFixed(2));
+        const size = Math.max(9.5, 15 * maxLen / len);
+        t.setAttribute("font-size", size.toFixed(2));
+        // Selbst in kleinster Schrift zu lang? Dann etwas schmaler statt noch kleiner.
+        if (len * size / 15 > maxLen) {
+          t.setAttribute("textLength", String(maxLen));
+          t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
       }
     });
   }

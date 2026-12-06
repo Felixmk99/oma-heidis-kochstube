@@ -126,8 +126,9 @@ const RANDOM_SCRIPT = () => {
 // ---------------------------------------------------------------------------
 async function prepareContext(context, db) {
   await db.attach(context);
-  // Schriften: in CI echt laden (damit die Beschriftung mit der echten Schrift geprüft wird), lokal leer
-  if (!process.env.CI) {
+  // Schriften: bei GitHub (CI) bzw. mit ECHTE_SCHRIFT=1 echt laden, damit die Beschriftung mit der
+  // echten Schrift geprüft wird – sonst leer (schneller, klappt auch ohne Internet)
+  if (!process.env.CI && !process.env.ECHTE_SCHRIFT) {
     await context.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: "text/css", body: "" }));
   }
   await context.addInitScript(RANDOM_SCRIPT);
