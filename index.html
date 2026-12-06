@@ -182,6 +182,47 @@
   }
   .sub q { font-style: italic; quotes: "„" "“"; }
 
+  /* ---------- Plan für den nächsten Essenstag ---------- */
+  .plan {
+    margin-top: 14px;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px 9px 16px;
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: left;
+    box-shadow: 0 0 0 2px var(--gold), 0 8px 18px rgba(0, 0, 0, .3);
+  }
+  .plan-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .plan-day {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--green);
+  }
+  .plan-dish {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.15;
+    color: var(--red-dark);
+  }
+  .plan-edit {
+    flex: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 12px;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: rgba(58, 36, 22, .08);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
   /* ---------- Glücksrad ---------- */
   .wheel-area {
     position: relative;
@@ -325,12 +366,22 @@
   }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .chip {
+    font: inherit;
     font-size: 14px;
+    color: var(--cream);
     padding: 7px 12px;
     border-radius: 999px;
     background: rgba(255, 246, 230, .1);
     border: 1px solid rgba(255, 246, 230, .18);
     white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .chip:active { background: rgba(255, 246, 230, .2); }
+  .history-hint {
+    font-size: 12px;
+    color: rgba(255, 246, 230, .5);
+    margin: -4px 0 8px;
   }
   .chip small { opacity: .65; margin-left: 4px; }
 
@@ -488,6 +539,12 @@
     color: var(--red-dark);
   }
   .dish-name:focus { outline: none; }
+  .for-day {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+  }
   .quip {
     margin-top: 10px;
     font-size: 16px;
@@ -520,6 +577,32 @@
   }
 
   [hidden] { display: none !important; }
+  .picker-card .card-body { padding-top: 22px; }
+  .picker-card .verdict { margin-bottom: 14px; }
+  .picker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-height: min(56vh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px;
+  }
+  .pick {
+    border: 1px solid rgba(58, 36, 22, .15);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    padding: 11px 8px;
+    font: 600 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pick.current { border: 2px solid var(--green); background: #eaf5ee; }
+  .pick:active { background: #f6ead2; }
+  .picker-none { margin-top: 12px; font-size: 15px; padding: 12px; }
   .btn-main {
     background: linear-gradient(180deg, #e2473f 0%, var(--red) 50%, #a5221d 100%);
     color: #fff;
@@ -564,7 +647,14 @@
     <span class="oma">Oma Heidis</span>
     <span class="ribbon">Weihnachts-Kochstube</span>
   </h1>
-  <p class="sub">Schluss mit <q>Was magst denn essen?</q><br>Ab heut entscheidet das Rad.</p>
+  <p class="sub" id="sub">Schluss mit <q>Was magst denn essen?</q><br>Ab heut entscheidet das Rad.</p>
+  <div class="plan" id="plan" hidden>
+    <div class="plan-text">
+      <span class="plan-day" id="planDay">📅 Heute gibt's:</span>
+      <span class="plan-dish" id="planDish"></span>
+    </div>
+    <button class="plan-edit" id="planEdit" type="button">✏️ ändern</button>
+  </div>
 
   <div class="wheel-area" id="wheelArea">
     <div class="disk-clip">
@@ -601,6 +691,7 @@
 
   <section class="history" id="history" hidden>
     <h2>Zuletzt bei Oma</h2>
+    <p class="history-hint" id="historyHint">War's doch was anderes? Antippen zum Ändern.</p>
     <div class="chips" id="chips"></div>
     <p class="sync-state" id="syncState"></p>
   </section>
@@ -626,6 +717,7 @@
       <p class="verdict" id="verdict">Das Christkind hat entschieden:</p>
       <div class="dish-emoji" id="dishEmoji">🍽️</div>
       <h2 class="dish-name" id="dishName" tabindex="-1">…</h2>
+      <p class="for-day" id="forDay"></p>
       <p class="quip" id="quip"></p>
       <div class="actions">
         <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">
@@ -635,6 +727,17 @@
         <button class="btn btn-main" id="mainBtn" type="button" hidden>🎡 Hauptspeise drehen</button>
         <button class="btn btn-again" id="againBtn" type="button">🎲 Nochmal drehen (pssst…)</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="picker" aria-hidden="true">
+  <div class="card picker-card" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <button class="close" id="pickerClose" type="button" aria-label="Schließen">✕</button>
+    <div class="card-body">
+      <p class="verdict" id="pickerTitle">Was gibt's?</p>
+      <div class="picker-grid" id="pickerGrid"></div>
+      <button class="btn btn-again picker-none" id="pickerNone" type="button">🚫 Kein Oma-Essen an dem Tag</button>
     </div>
   </div>
 </div>
@@ -693,12 +796,14 @@
   ];
   const JOKER_CHANCE = 0.035;   // Wahrscheinlichkeit pro Joker-Feld (alle drei zusammen ca. 10 %)
   const NO_REPEAT_DAYS = 2;     // Gerichte der letzten 2 Essenstage kommen nicht dran
+  const LUNCH_DAYS = [1, 2, 3]; // Essenstage bei Oma: 1 = Montag, 2 = Dienstag, 3 = Mittwoch
+  const CUTOFF_HOUR = 14;       // ab 14 Uhr zählt eine Drehung für den nächsten Essenstag
 
   // ---------------------------------------------------------------
   // Gemeinsamer Verlauf (Firebase Realtime Database, kostenlos).
   // Leer lassen = Verlauf nur auf dem jeweiligen Handy.
   // ---------------------------------------------------------------
-  const SHARED_DB_URL = "";
+  const SHARED_DB_URL = "https://oma-heidi-default-rtdb.europe-west1.firebasedatabase.app";
   const DB_PATH = "oma-heidi/days";
 
   // Rad: Gerichte gleichmäßig verteilt, dazwischen die Joker
@@ -723,8 +828,7 @@
   ];
   const JOKER_COLOR = { fill: "#f2c14e", text: "#7a1712" };
   const SVGNS = "http://www.w3.org/2000/svg";
-  const DAYS_KEY = "omaHeidi.days.v1";
-  const OLD_KEY = "omaHeidi.history.v1";
+  const DAYS_KEY = "omaHeidi.plan.v2";
   const SOUND_KEY = "omaHeidi.sound.v1";
   const PAGE_URL = location.origin + location.pathname;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -873,6 +977,34 @@
     return Math.round(Date.UTC(y, m - 1, d) / 86400000);
   };
   const isDayKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  const keyDate = (k) => {
+    const [y, m, d] = k.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const addDays = (k, n) => {
+    const d = keyDate(k);
+    d.setDate(d.getDate() + n);
+    return dayKeyOf(d.getTime());
+  };
+  const isLunchKey = (k) => isDayKey(k) && LUNCH_DAYS.includes(keyDate(k).getDay());
+
+  // Für welchen Essenstag zählt eine Drehung zum Zeitpunkt t?
+  // Am Essenstag vor 14 Uhr: für heute. Sonst: für den nächsten Essenstag.
+  function lunchKeyOf(t) {
+    const d = new Date(t);
+    if (!(LUNCH_DAYS.includes(d.getDay()) && d.getHours() < CUTOFF_HOUR)) {
+      do { d.setDate(d.getDate() + 1); } while (!LUNCH_DAYS.includes(d.getDay()));
+    }
+    return dayKeyOf(d.getTime());
+  }
+  const shortDate = (k) => keyDate(k).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+  // „Heute“, „Morgen“ oder „Montag“
+  function dayLabel(k, now = Date.now()) {
+    const today = dayKeyOf(now);
+    if (k === today) return "Heute";
+    if (k === addDays(today, 1)) return "Morgen";
+    return keyDate(k).toLocaleDateString("de-DE", { weekday: "long" });
+  }
   const findItem = (name) => ITEMS.find((x) => x.name === name);
 
   // Daten (auch aus dem Internet) nur in sauberer Form übernehmen
@@ -891,19 +1023,7 @@
   function loadDays() {
     let days = null;
     try { days = JSON.parse(localStorage.getItem(DAYS_KEY)); } catch (e) {}
-    if (!days || typeof days !== "object") {
-      days = {};
-      // Ältere Version der Seite: einzelne Drehungen → nach Tagen zusammenfassen
-      try {
-        (JSON.parse(localStorage.getItem(OLD_KEY)) || []).forEach((h) => {
-          const k = dayKeyOf(h.t);
-          const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
-          r.n = h.n; r.t = h.t; r.s++; r.x.push(h.n);
-          days[k] = r;
-        });
-      } catch (e) {}
-    }
-    return days;
+    return days && typeof days === "object" ? days : {};
   }
 
   function saveDays(days) {
@@ -927,9 +1047,25 @@
   }
   const sameRec = (a, b) => JSON.stringify(cleanRec(a)) === JSON.stringify(cleanRec(b));
 
+  // Oben: Was gibt's am nächsten Essenstag?
+  function renderPlan() {
+    const now = Date.now();
+    const k = lunchKeyOf(now);
+    const rec = loadDays()[k];
+    const item = rec && findItem(rec.n);
+    $("plan").hidden = !item;
+    $("sub").hidden = !!item;
+    if (!item) return;
+    $("planDay").textContent = `📅 ${dayLabel(k, now)} gibt's:`;
+    $("planDish").textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰🍰" : "");
+    $("planEdit").dataset.day = k;
+  }
+
+  // Unten: die letzten Essenstage (antippen = ändern)
   function renderHistory() {
     const days = loadDays();
-    const keys = Object.keys(days).filter(isDayKey).sort().reverse();
+    const upcoming = lunchKeyOf(Date.now());
+    const keys = Object.keys(days).filter((k) => isLunchKey(k) && k < upcoming).sort().reverse();
     const chips = $("chips");
     chips.innerHTML = "";
     let shown = 0;
@@ -937,17 +1073,72 @@
       const rec = days[k];
       const item = findItem(rec.n);
       if (!item) continue;
-      const s = document.createElement("span");
-      s.className = "chip";
-      s.textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰" : "");
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "chip";
+      c.dataset.day = k;
+      c.textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰" : "");
       const small = document.createElement("small");
-      const [y, m, d] = k.split("-").map(Number);
-      small.textContent = new Date(y, m - 1, d).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
-      s.appendChild(small);
-      chips.appendChild(s);
+      small.textContent = shortDate(k);
+      c.appendChild(small);
+      chips.appendChild(c);
       if (++shown === 3) break;
     }
+    $("historyHint").hidden = shown === 0;
     $("history").hidden = shown === 0 && !SHARED_DB_URL;
+  }
+
+  function renderAll() {
+    renderPlan();
+    renderHistory();
+  }
+
+  // ---------------- Von Hand ändern ----------------
+  const picker = $("picker");
+  let pickerDay = null;
+
+  function openPicker(k) {
+    pickerDay = k;
+    const now = Date.now();
+    const isPlan = k === lunchKeyOf(now);
+    $("pickerTitle").textContent = isPlan
+      ? `Was gibt's ${dayLabel(k, now) === "Heute" ? "heute" : dayLabel(k, now) === "Morgen" ? "morgen" : "am " + dayLabel(k, now)}?`
+      : `Was gab's am ${shortDate(k)}?`;
+    const current = (loadDays()[k] || {}).n;
+    const grid = $("pickerGrid");
+    grid.innerHTML = "";
+    DISHES.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pick" + (d.name === current ? " current" : "");
+      btn.textContent = `${d.e} ${d.name}`;
+      btn.addEventListener("click", () => setDayManually(k, d.name));
+      grid.appendChild(btn);
+    });
+    picker.setAttribute("aria-hidden", "false");
+    picker.classList.add("show");
+    grid.scrollTop = 0;
+  }
+
+  function closePicker() {
+    if (!picker.classList.contains("show")) return;
+    picker.classList.remove("show");
+    picker.setAttribute("aria-hidden", "true");
+  }
+
+  function setDayManually(k, name) {
+    const days = loadDays();
+    const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
+    r.n = name;
+    r.d = 0;
+    r.t = Date.now();
+    if (name) r.x = (r.x || []).concat(name).slice(-30);
+    r.p = 1;
+    days[k] = r;
+    saveDays(days);
+    closePicker();
+    renderAll();
+    pushPending();
   }
 
   // ---------------- Zufall ----------------
@@ -966,14 +1157,15 @@
   //  • jedes Joker-Feld hat eine feste kleine Chance
   function pickIndex(bonus, now = Date.now()) {
     const days = loadDays();
-    const today = dayKeyOf(now);
+    const today = lunchKeyOf(now);            // der Essenstag, für den gedreht wird
     const todayNum = dayNum(today);
     const blocked = new Set((days[today] && days[today].x) || []);
-    Object.keys(days).filter((k) => isDayKey(k) && k < today).sort().slice(-NO_REPEAT_DAYS)
-      .forEach((k) => { if (days[k].n) blocked.add(days[k].n); });
+    Object.keys(days).filter((k) => isLunchKey(k) && k < today && days[k].n).sort().slice(-NO_REPEAT_DAYS)
+      .forEach((k) => blocked.add(days[k].n));
 
     const lastEaten = {};
-    Object.keys(days).filter(isDayKey).sort().forEach((k) => { if (days[k].n) lastEaten[days[k].n] = k; });
+    Object.keys(days).filter((k) => isLunchKey(k) && k < today).sort()
+      .forEach((k) => { if (days[k].n) lastEaten[days[k].n] = k; });
     // Gewicht wächst mit der Zeit: 1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× …
     // Noch nie gegessen zählt wie „vor 7 Wochen“.
     const weight = (item) => {
@@ -1006,9 +1198,8 @@
   }
 
   // ---------------- Ergebnis speichern + abgleichen ----------------
-  function recordResult(item, bonus) {
+  function recordResult(item, bonus, k) {
     const days = loadDays();
-    const k = dayKeyOf(Date.now());
     const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
     r.x = (r.x || []).concat(item.name).slice(-30);
     if (bonus) {
@@ -1022,7 +1213,7 @@
     r.p = 1;                     // muss noch hochgeladen werden
     days[k] = r;
     saveDays(days);
-    renderHistory();
+    renderAll();
     pushPending();
     return r;
   }
@@ -1033,6 +1224,7 @@
       loading: "🔗 Gemeinsamer Verlauf wird geladen …",
       ok: "🔗 Gemeinsamer Verlauf mit Oma",
       offline: "📴 Gerade keine Verbindung – wird später abgeglichen",
+      denied: "⚠️ Datenbank verweigert den Zugriff – Regeln in Firebase prüfen",
     }[state];
     $("syncState").textContent = txt || "";
   }
@@ -1041,7 +1233,7 @@
     if (!SHARED_DB_URL || spinning) return;
     try {
       const res = await fetch(`${SHARED_DB_URL}/${DB_PATH}.json?orderBy=%22%24key%22&limitToLast=60`, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
       const remote = (await res.json()) || {};
       const days = loadDays();
       for (const k of Object.keys(remote)) {
@@ -1053,11 +1245,11 @@
         days[k] = Object.assign(merged, needsPush ? { p: 1 } : {});
       }
       saveDays(days);
-      renderHistory();
+      renderAll();
       setSync("ok");
       pushPending();
     } catch (e) {
-      setSync("offline");
+      setSync(e.status === 401 || e.status === 403 ? "denied" : "offline");
     }
   }
 
@@ -1067,25 +1259,25 @@
     pushing = true;
     try {
       const all = loadDays();
-      const keys = Object.keys(all).filter((k) => isDayKey(k) && all[k].p);
+      const keys = Object.keys(all).filter((k) => isLunchKey(k) && all[k].p);
       for (const k of keys) {
         const url = `${SHARED_DB_URL}/${DB_PATH}/${k}.json`;
         // vorher kurz nachsehen, ob Oma am selben Tag schon gedreht hat
         const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
         const local = cleanRec(loadDays()[k]);
         const merged = mergeRec(local, cleanRec(await res.json()));
         const put = await fetch(url, { method: "PUT", body: JSON.stringify(cleanRec(merged)) });
-        if (!put.ok) throw new Error("HTTP " + put.status);
+        if (!put.ok) throw Object.assign(new Error("HTTP " + put.status), { status: put.status });
         const days = loadDays();
         const stillSame = days[k] && days[k].t === local.t;
         days[k] = Object.assign(cleanRec(mergeRec(cleanRec(days[k]), merged)), stillSame ? {} : { p: 1 });
         saveDays(days);
       }
-      renderHistory();
+      renderAll();
       setSync("ok");
     } catch (e) {
-      setSync("offline");
+      setSync(e.status === 401 || e.status === 403 ? "denied" : "offline");
     }
     pushing = false;
   }
@@ -1227,6 +1419,7 @@
     spinBtn.disabled = true;
     spinBtn.textContent = "🎅 Dreht sich…";
 
+    const forDay = lunchKeyOf(Date.now());
     const idx = pickIndex(bonus);
 
     // Feld idx steht unter dem Löffel, solange die Drehung zwischen
@@ -1279,20 +1472,20 @@
       } else {
         rotation = end;
         disk.style.transform = `rotate(${rotation}deg)`;
-        finish(idx, bonus);
+        finish(idx, bonus, forDay);
       }
     }
     requestAnimationFrame(frameStep);
   }
 
-  function finish(idx, bonus) {
+  function finish(idx, bonus, forDay) {
     spinning = false;
     wheelArea.classList.remove("spinning");
     spinBtn.disabled = false;
     spinBtn.textContent = "🎄 Rad drehen!";
     const item = ITEMS[idx];
-    const rec = recordResult(item, bonus);
-    showResult(item, rec, bonus);
+    const rec = recordResult(item, bonus, forDay);
+    showResult(item, rec, bonus, forDay);
   }
 
   // ---------------- Ergebnis ----------------
@@ -1304,7 +1497,7 @@
     "Oma Heidi sieht alles 👀 Letztes Wort:",
   ];
 
-  function showResult(item, rec, bonus) {
+  function showResult(item, rec, bonus, forDay) {
     let verdict = VERDICTS[Math.min(Math.max(rec.s, 1), VERDICTS.length) - 1];
     if (item.joker) verdict = "🃏 JOKER! 🃏";
     if (bonus) verdict = "Und als Hauptspeise gibt's:";
@@ -1312,7 +1505,9 @@
     $("dishEmoji").textContent = item.e;
     $("dishName").textContent = item.name + (item.joker ? "!" : "");
     $("quip").textContent = bonus ? `${item.q} Plus doppelt Nachtisch! 🍰🍰` : item.q;
-    $("live").textContent = item.joker ? `Joker: ${item.name}.` : `Heute gibt's ${item.name}.`;
+    const label = dayLabel(forDay);
+    $("forDay").textContent = label === "Heute" ? "📅 Für heute" : label === "Morgen" ? "📅 Für morgen" : `📅 Für ${label}, ${keyDate(forDay).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}`;
+    $("live").textContent = item.joker ? `Joker: ${item.name}.` : `${label} gibt's ${item.name}.`;
 
     const needsMain = item.joker === "dessert";
     $("mainBtn").hidden = !needsMain;
@@ -1324,7 +1519,7 @@
       : `${item.e} *${item.name}* ${item.e}` + (rec.d ? "\n+ doppelt Nachtisch 🍰🍰" : "");
     const msg =
       `🎄 Oma Heidis Weihnachts-Kochstube hat entschieden:\n\n` +
-      `${head}\n\n` +
+      `📅 ${label}: ${head}\n\n` +
       `„${item.q}“\n\n` +
       `Selber drehen 👉 ${PAGE_URL}`;
     $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -1475,14 +1670,14 @@
     $("sharePage").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   }
 
-  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, loadDays, saveDays };
+  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, lunchKeyOf, loadDays, saveDays };
 
   // ---------------- Start ----------------
   buildFrame();
   buildWheel();
   buildLights();
   buildMenu();
-  renderHistory();
+  renderAll();
   setNote();
   setupShare();
   updateSoundBtn();
@@ -1504,7 +1699,17 @@
   $("mainBtn").addEventListener("click", () => spin(true));
   $("closeBtn").addEventListener("click", () => closeResult());
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeResult(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeResult(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeResult(); closePicker(); } });
+  $("planEdit").addEventListener("click", () => openPicker($("planEdit").dataset.day));
+  $("chips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (c && c.dataset.day) openPicker(c.dataset.day);
+  });
+  $("pickerClose").addEventListener("click", closePicker);
+  $("pickerNone").addEventListener("click", () => { if (pickerDay) setDayManually(pickerDay, ""); });
+  picker.addEventListener("click", (e) => { if (e.target === picker) closePicker(); });
+  // Plan aktuell halten (z. B. wenn es 14 Uhr wird)
+  setInterval(() => { if (!spinning) renderAll(); }, 60000);
   $("soundToggle").addEventListener("click", () => {
     soundOn = !soundOn;
     try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
