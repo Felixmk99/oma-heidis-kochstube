@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oma Heidis Weihnachts-Kochstube 🎄</title>
+<meta name="description" content="Was gibt's heute bei Oma Heidi? Einmal am Rad drehen – das Christkind entscheidet!">
+<meta name="theme-color" content="#0b241b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oma Heidi">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Vorschau, wenn der Link per WhatsApp geschickt wird -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Oma Heidis Weihnachts-Kochstube">
+<meta property="og:title" content="Oma Heidis Weihnachts-Kochstube 🎄">
+<meta property="og:description" content="Was gibt's heute zum Mittagessen? Einmal drehen – das Christkind entscheidet!">
+<meta property="og:url" content="https://felixmk99.github.io/oma-heidis-kochstube/">
+<meta property="og:image" content="https://felixmk99.github.io/oma-heidis-kochstube/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --pine: #0b241b;
+    --pine-2: #12392a;
+    --red: #c8322b;
+    --red-dark: #8c1c17;
+    --cream: #fff6e6;
+    --paper: #fdf1dc;
+    --gold: #f2c14e;
+    --gold-dark: #b9851c;
+    --green: #1f7a4d;
+    --ink: #3a2416;
+    --wa: #25d366;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--cream);
+    background: var(--pine);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iOS kann kein background-attachment: fixed – deshalb ein fester Hintergrund-Layer */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(90% 55% at 50% 38%, rgba(242, 193, 78, .16) 0%, rgba(242, 193, 78, 0) 70%),
+      radial-gradient(130% 90% at 50% 0%, #1e5c41 0%, #12392a 45%, #081b14 100%);
+  }
+
+  #snow, #confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #snow { z-index: -1; }
+  #confetti { z-index: 60; }
+
+  /* ---------- Lichterkette ---------- */
+  .lights {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: calc(46px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .lights svg { display: block; width: 100%; height: 46px; }
+  .bulb { animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  /* ---------- Layout ---------- */
+  .app {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(42px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .sound-toggle {
+    position: absolute;
+    top: calc(48px + env(safe-area-inset-top));
+    right: 10px;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 246, 230, .25);
+    background: rgba(0, 0, 0, .18);
+    color: var(--cream);
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 5;
+  }
+
+  /* ---------- Kopf ---------- */
+  .kicker {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255, 246, 230, .75);
+    margin-top: 6px;
+  }
+  .kicker .stars { color: var(--gold); letter-spacing: .05em; }
+
+  h1 { line-height: 1; margin-top: 2px; }
+  .oma {
+    display: block;
+    font-family: "Caveat", "Bradley Hand", cursive;
+    font-weight: 700;
+    font-size: clamp(46px, 14vw, 62px);
+    color: var(--gold);
+    text-shadow: 0 2px 0 #7a4f08, 0 6px 18px rgba(0, 0, 0, .35);
+    transform: rotate(-3deg);
+    margin-bottom: 2px;
+  }
+  .ribbon {
+    position: relative;
+    display: inline-block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(21px, 6.4vw, 28px);
+    letter-spacing: .01em;
+    color: var(--cream);
+    background: linear-gradient(180deg, #d9413a 0%, var(--red) 55%, #a9241f 100%);
+    padding: 9px 20px 10px;
+    border-top: 2px solid var(--gold);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .3);
+  }
+  .ribbon::before, .ribbon::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    width: 26px;
+    height: 100%;
+    background: var(--red-dark);
+    z-index: -1;
+  }
+  .ribbon::before { left: -18px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 38% 50%); }
+  .ribbon::after { right: -18px; clip-path: polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%); }
+
+  .sub {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: rgba(255, 246, 230, .88);
+    max-width: 330px;
+  }
+  .sub q { font-style: italic; quotes: "„" "“"; }
+
+  /* ---------- Glücksrad ---------- */
+  .wheel-area {
+    position: relative;
+    margin-top: 56px;
+    width: clamp(270px, min(88vw, calc(100svh - 352px)), 430px);
+    aspect-ratio: 1 / 1;
+  }
+  .wheel-area::before {
+    content: "";
+    position: absolute;
+    inset: 1%;
+    border-radius: 50%;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .5);
+  }
+  .wheel-area > * { position: absolute; }
+  .frame, .disk { inset: 0; width: 100%; height: 100%; }
+  .frame { pointer-events: none; }
+  .disk {
+    will-change: transform;
+    transform: rotate(0deg);
+  }
+  .disk text { font-family: "Fraunces", Georgia, serif; font-weight: 800; }
+
+  .rim-bulb { animation: rimblink 1.6s steps(1, end) infinite; }
+  .rim-bulb.odd { animation-delay: .8s; }
+  .wheel-area.spinning .rim-bulb { animation-duration: .36s; }
+  .wheel-area.spinning .rim-bulb.odd { animation-delay: .18s; }
+  @keyframes rimblink {
+    0% { fill: #fff7c2; }
+    50% { fill: #a77a1c; }
+  }
+
+  .spoon {
+    left: 50%;
+    top: -17%;
+    width: 11%;
+    transform-origin: 50% 4%;
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4));
+  }
+  .spoon.flick { animation: flick .12s ease-out; }
+  @keyframes flick {
+    0% { transform: translateX(-50%) rotate(0); }
+    40% { transform: translateX(-50%) rotate(-11deg); }
+    100% { transform: translateX(-50%) rotate(0); }
+  }
+
+  .hub {
+    left: 50%; top: 50%;
+    width: 25%; height: 25%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 0;
+    background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #f6e3bd 70%, #e7c98d 100%);
+    box-shadow:
+      0 0 0 5px var(--gold),
+      0 0 0 8px var(--gold-dark),
+      0 8px 18px rgba(0, 0, 0, .45),
+      inset 0 -6px 10px rgba(150, 100, 30, .25);
+    cursor: pointer;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--red-dark);
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(11px, 3.1vw, 14px);
+    letter-spacing: .08em;
+    touch-action: manipulation;
+    transition: transform .15s ease;
+  }
+  .hub:active { transform: translate(-50%, -50%) scale(.94); }
+  .hub .face {
+    position: relative;
+    font-size: clamp(30px, 9vw, 42px);
+    line-height: 1;
+    margin-top: 6px;
+  }
+  .hub .hat {
+    position: absolute;
+    width: 78%;
+    left: 22%;
+    top: -42%;
+    transform: rotate(14deg);
+  }
+
+  /* ---------- Knöpfe ---------- */
+  .spin-btn {
+    margin-top: 22px;
+    width: 100%;
+    max-width: 340px;
+    padding: 16px 20px;
+    border: 0;
+    border-radius: 999px;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 800;
+    font-size: 21px;
+    color: #fff;
+    background: linear-gradient(180deg, #e2473f 0%, var(--red) 50%, #a5221d 100%);
+    box-shadow:
+      0 0 0 3px var(--gold),
+      0 7px 0 #5f100c,
+      0 14px 24px rgba(0, 0, 0, .4);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .1s ease, box-shadow .1s ease, opacity .2s;
+  }
+  .spin-btn:active {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 3px var(--gold), 0 2px 0 #5f100c, 0 6px 12px rgba(0, 0, 0, .4);
+  }
+  .spin-btn:disabled { opacity: .8; }
+
+  .note {
+    margin-top: 18px;
+    font-family: "Caveat", cursive;
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.15;
+  }
+
+  /* ---------- Verlauf ---------- */
+  .history { margin-top: 18px; width: 100%; }
+  .history h2 {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: rgba(255, 246, 230, .65);
+    margin-bottom: 8px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    font-size: 14px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 246, 230, .1);
+    border: 1px solid rgba(255, 246, 230, .18);
+    white-space: nowrap;
+  }
+  .chip small { opacity: .65; margin-left: 4px; }
+
+  /* ---------- Speisekarte ---------- */
+  .menu {
+    margin-top: 26px;
+    width: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+    text-align: left;
+  }
+  .menu::before {
+    content: "";
+    display: block;
+    height: 14px;
+    background:
+      repeating-linear-gradient(90deg, rgba(200, 50, 43, .85) 0 14px, transparent 14px 28px),
+      repeating-linear-gradient(0deg, rgba(200, 50, 43, .55) 0 7px, transparent 7px 14px),
+      var(--paper);
+  }
+  .menu summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 18px;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary small {
+    margin-left: auto;
+    margin-right: 10px;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #8a6a50;
+  }
+  .menu summary::after { content: "＋"; color: var(--red); font-weight: 900; }
+  .menu[open] summary::after { content: "－"; }
+  .menu ul {
+    list-style: none;
+    padding: 0 18px 18px;
+    columns: 2;
+    column-gap: 14px;
+    font-family: "Caveat", cursive;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .menu li { break-inside: avoid; }
+
+  footer {
+    margin-top: 26px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255, 246, 230, .6);
+  }
+  .share-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cream);
+    text-decoration: none;
+    border: 1px solid rgba(255, 246, 230, .3);
+    background: rgba(0, 0, 0, .15);
+  }
+
+  /* ---------- Ergebnis-Karte ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    background: rgba(5, 18, 13, .62);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility 0s linear .25s;
+  }
+  .overlay.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 22px;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 0 0 4px var(--gold), 0 24px 60px rgba(0, 0, 0, .55);
+    transform: translateY(40px) scale(.92);
+    transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  .overlay.show .card { transform: none; }
+  .card::before {
+    content: "";
+    display: block;
+    height: 18px;
+    background:
+      repeating-linear-gradient(90deg, rgba(200, 50, 43, .85) 0 18px, transparent 18px 36px),
+      repeating-linear-gradient(0deg, rgba(200, 50, 43, .55) 0 9px, transparent 9px 18px),
+      var(--paper);
+  }
+  .card-body { padding: 18px 22px 22px; }
+  .close {
+    position: absolute;
+    top: 26px; right: 12px;
+    width: 36px; height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(58, 36, 22, .08);
+    color: var(--ink);
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .verdict {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 25px;
+    color: var(--green);
+    line-height: 1.1;
+    padding: 0 30px;
+  }
+  .dish-emoji {
+    font-size: 84px;
+    line-height: 1.1;
+    margin: 10px 0 4px;
+    display: inline-block;
+  }
+  .overlay.show .dish-emoji { animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) .15s both; }
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-30deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .dish-name {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(28px, 9vw, 36px);
+    line-height: 1.05;
+    color: var(--red-dark);
+  }
+  .quip {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+    font-style: italic;
+    color: #6b4a33;
+  }
+  .actions { margin-top: 20px; display: grid; gap: 10px; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: 0;
+    font: 700 17px/1.1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn-wa { background: var(--wa); color: #fff; box-shadow: 0 4px 0 #189a4a; }
+  .btn-wa:active { transform: translateY(3px); box-shadow: 0 1px 0 #189a4a; }
+  .btn-wa svg { width: 22px; height: 22px; flex: none; }
+  .btn-again {
+    background: transparent;
+    color: var(--red-dark);
+    border: 2px solid rgba(140, 28, 23, .35);
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bulb, .rim-bulb { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"><svg id="lights"></svg></div>
+
+<main class="app">
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="Ton aus">🔔</button>
+
+  <p class="kicker"><span class="stars">★★★★★</span> 5 Oma-Sterne</p>
+  <h1>
+    <span class="oma">Oma Heidis</span>
+    <span class="ribbon">Weihnachts-Kochstube</span>
+  </h1>
+  <p class="sub">Schluss mit <q>Was magst denn essen?</q><br>Ab heut entscheidet das Rad.</p>
+
+  <div class="wheel-area" id="wheelArea">
+    <svg class="disk" id="disk" viewBox="-210 -210 420 420" role="img" aria-label="Glücksrad mit Omas Gerichten"></svg>
+    <svg class="frame" id="frame" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
+
+    <!-- Kochlöffel als Zeiger -->
+    <svg class="spoon" id="spoon" viewBox="0 0 60 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x1="0" x2="1">
+          <stop offset="0" stop-color="#b9783a"/>
+          <stop offset=".5" stop-color="#e2a865"/>
+          <stop offset="1" stop-color="#a5662c"/>
+        </linearGradient>
+      </defs>
+      <rect x="24" y="2" width="12" height="62" rx="6" fill="url(#wood)" stroke="#7a4a1c" stroke-width="2"/>
+      <path d="M30 52 C 12 52, 6 70, 8 86 C 10 104, 22 116, 30 118 C 38 116, 50 104, 52 86 C 54 70, 48 52, 30 52 Z" fill="url(#wood)" stroke="#7a4a1c" stroke-width="2.5"/>
+      <ellipse cx="30" cy="84" rx="13" ry="20" fill="#9c5f27" opacity=".35"/>
+      <!-- rote Schleife -->
+      <path d="M30 22 L12 12 L14 34 Z M30 22 L48 12 L46 34 Z" fill="#c8322b" stroke="#7d1611" stroke-width="1.5"/>
+      <path d="M28 23 L22 44 L27 42 L30 48 Z M32 23 L38 44 L33 42 L30 48 Z" fill="#a9241f"/>
+      <circle cx="30" cy="22" r="5" fill="#e2473f" stroke="#7d1611" stroke-width="1.5"/>
+    </svg>
+
+    <button class="hub" id="hub" type="button" aria-label="Rad drehen">
+      <span class="face">👵<svg class="hat" viewBox="0 0 40 30" aria-hidden="true"><path d="M3 24 C 8 8, 22 0, 34 6 C 30 10, 28 16, 30 22 Z" fill="#d6302a"/><rect x="0" y="21" width="32" height="8" rx="4" fill="#fff"/><circle cx="35" cy="6" r="4.5" fill="#fff"/></svg></span>
+      <span>DREH!</span>
+    </button>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" type="button">🎄 Rad drehen!</button>
+  <p class="note" id="note"></p>
+
+  <section class="history" id="history" hidden>
+    <h2>Zuletzt bei Oma</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <details class="menu">
+    <summary><span>📜 Omas Speisekarte</span><small id="menuCount"></small></summary>
+    <ul id="menuList"></ul>
+  </details>
+
+  <footer>
+    Mit Liebe gekocht, vom Zufall ausgesucht.<br>
+    Reklamationen bitte direkt an die Küchenchefin. 🎅
+    <br>
+    <a class="share-page" id="sharePage" href="#" target="_blank" rel="noopener">📲 Seite per WhatsApp teilen</a>
+  </footer>
+</main>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="dishName">
+    <button class="close" id="closeBtn" type="button" aria-label="Schließen">✕</button>
+    <div class="card-body">
+      <p class="verdict" id="verdict">Das Christkind hat entschieden:</p>
+      <div class="dish-emoji" id="dishEmoji">🍽️</div>
+      <h2 class="dish-name" id="dishName" tabindex="-1">…</h2>
+      <p class="quip" id="quip"></p>
+      <div class="actions">
+        <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.9 1.2 1.3-3.7-.3-.4c-1.2-1.7-1.8-3.6-1.8-5.6C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.3 16 26.3zm6-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+          Per WhatsApp schicken
+        </a>
+        <button class="btn btn-again" id="againBtn" type="button">🎲 Nochmal drehen (pssst…)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------------------------------------------------------------
+  // Omas Gerichte – hier einfach ergänzen, löschen oder umbenennen.
+  // name  = voller Name (Ergebnis-Karte)
+  // short = kurzer Name fürs Rad (optional)
+  // e     = Emoji
+  // q     = lustiger Spruch
+  // ---------------------------------------------------------------
+  const DISHES = [
+    { name: "Schnitzel",              e: "🥩", q: "Plattgeklopft, paniert, perfekt. Nachschlag ist Pflicht." },
+    { name: "Gulasch",                e: "🍲", q: "Schmeckt heute gut – und morgen noch besser." },
+    { name: "Kartoffelgulasch",       e: "🌶️", q: "Paprika rein, Kartoffeln rein, glücklich raus." },
+    { name: "Bauerntopf",             e: "🥘", q: "Alles in einen Topf – wie die ganze Familie an Weihnachten." },
+    { name: "Fleischpflanzerl",       e: "🧆", q: "Für Nicht-Bayern: Frikadellen. Nur besser." },
+    { name: "Pfannkuchen",            e: "🥞", q: "Einer für Oma, fünf für dich." },
+    { name: "Reisauflauf",            e: "🍮", q: "Süß, warm, ofenfrisch – Nachtisch als Hauptspeise. Genial." },
+    { name: "Milchreis",              e: "🍚", q: "Mit Zimt und Zucker. Keine Diskussion." },
+    { name: "Arme Ritter",            e: "🍞", q: "Arm an Rittern, reich an Zucker." },
+    { name: "Nudeln mit Tomatensoße", short: "Tomatennudeln", e: "🍅", q: "Der Klassiker. Parmesan bitte großzügig." },
+    { name: "Bolognese",              e: "🍝", q: "Wer kleckert, muss abspülen." },
+    { name: "Lasagne",                e: "🥧", q: "Schicht für Schicht purer Seelenfrieden." },
+    { name: "Suppe",                  e: "🥣", q: "Wärmt von innen – besser als jeder Wollpulli." },
+    { name: "Leberknödel",            e: "🥟", q: "Ein Knödel ist kein Knödel. Zwei sind Pflicht." },
+    { name: "Kartoffeln",             e: "🥔", q: "Ehrlich, einfach, unschlagbar." },
+    { name: "Kaspressknödel",         e: "🧀", q: "Käse, Knödel, Tirol – was will man mehr?" },
+    { name: "Tiroler Gröstl",         e: "🍳", q: "Mit Spiegelei obendrauf, sonst gilt's nicht." },
+    { name: "Fischstäbchen",          e: "🐟", q: "Kinderteller-Nostalgie. Ketchup ausdrücklich erlaubt." },
+    { name: "Käsespätzle",            e: "🫕", q: "Mit Röstzwiebeln. Zieht Fäden bis Silvester." },
+    { name: "Knödel mit Pilzen",      short: "Knödel & Pilze", e: "🍄", q: "Schwammerl und Knödel – ein Traumpaar." },
+    { name: "Spinat mit Butter",      short: "Spinat & Butter", e: "🥬", q: "Grün ist gesund, Butter ist lecker. Win-win." },
+    { name: "Dampfnudeln",            e: "☁️", q: "Fluffig wie Neuschnee. Vanillesoße nicht vergessen!" },
+    { name: "Fleisch-Sahne-Ofen",     short: "Sahne-Ofen", e: "🍖", q: "Fleisch, Sahne, Ofen. Drei Worte, ein Gedicht." },
+    { name: "Reiberdatschi",          e: "🍎", q: "Mit Apfelmus. Alles andere is a Schmarrn." },
+  ];
+
+  const N = DISHES.length;
+  const SEG = 360 / N;
+  const R = 186;                       // Radius der Segmente
+  const COLORS = [
+    { fill: "#c8322b", text: "#fff6e6" },
+    { fill: "#fdf1dc", text: "#8c1c17" },
+    { fill: "#1f7a4d", text: "#fff6e6" },
+  ];
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const STORE_KEY = "omaHeidi.history.v1";
+  const SOUND_KEY = "omaHeidi.sound.v1";
+  const PAGE_URL = location.origin + location.pathname;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const polar = (deg, r) => {
+    const a = (deg * Math.PI) / 180;
+    return [r * Math.sin(a), -r * Math.cos(a)];
+  };
+
+  // ---------------- Rad zeichnen ----------------
+  const disk = $("disk");
+  const frame = $("frame");
+  const labels = [];
+
+  function buildWheel() {
+    const defs = el("defs", {}, disk);
+    const shine = el("radialGradient", { id: "shine", cx: "50%", cy: "50%", r: "50%" }, defs);
+    el("stop", { offset: "0.72", "stop-color": "#000", "stop-opacity": "0" }, shine);
+    el("stop", { offset: "1", "stop-color": "#000", "stop-opacity": "0.22" }, shine);
+
+    DISHES.forEach((d, i) => {
+      const c = COLORS[i % COLORS.length];
+      const a0 = i * SEG, a1 = (i + 1) * SEG;
+      const [x0, y0] = polar(a0, R);
+      const [x1, y1] = polar(a1, R);
+      el("path", {
+        d: `M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`,
+        fill: c.fill,
+        stroke: "#d9a73c",
+        "stroke-width": "1.2",
+      }, disk);
+
+      const g = el("g", { transform: `rotate(${(a0 + SEG / 2).toFixed(3)}) rotate(-90)` }, disk);
+      const emoji = el("text", {
+        x: "166", y: "0",
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        "font-size": "17",
+        transform: "rotate(90 166 0)",
+      }, g);
+      emoji.textContent = d.e;
+      const label = el("text", {
+        x: "150", y: "0",
+        "text-anchor": "end",
+        "dominant-baseline": "central",
+        "font-size": "15",
+        fill: c.text,
+      }, g);
+      label.textContent = d.short || d.name;
+      labels.push(label);
+    });
+
+    el("circle", { r: R, fill: "url(#shine)" }, disk);
+    fitLabels();
+  }
+
+  // Schriftgröße so anpassen, dass jedes Label zwischen Nabe und Emoji passt
+  function fitLabels() {
+    const maxLen = 150 - 72;
+    labels.forEach((t) => {
+      t.setAttribute("font-size", "15");
+      let len = 0;
+      try { len = t.getComputedTextLength(); } catch (e) { return; }
+      if (len > maxLen) {
+        t.setAttribute("font-size", Math.max(9.5, 15 * maxLen / len).toFixed(2));
+      }
+    });
+  }
+
+  function buildFrame() {
+    const defs = el("defs", {}, frame);
+    const gold = el("linearGradient", { id: "gold", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+    [["0", "#ffe9a3"], ["0.35", "#e4b143"], ["0.6", "#b8861c"], ["1", "#f7d77a"]].forEach(([o, c]) =>
+      el("stop", { offset: o, "stop-color": c }, gold));
+
+    // Ring: Gold – dunkelrotes Band mit Lämpchen – Gold
+    el("circle", { r: 205, fill: "none", stroke: "url(#gold)", "stroke-width": "10" }, frame);
+    el("circle", { r: 194, fill: "none", stroke: "#6d1510", "stroke-width": "13" }, frame);
+    el("circle", { r: 187.5, fill: "none", stroke: "url(#gold)", "stroke-width": "3" }, frame);
+
+    for (let i = 0; i < N; i++) {
+      const [x, y] = polar(i * SEG, 194.5);
+      el("circle", { cx: x.toFixed(2), cy: y.toFixed(2), r: "4.2", class: "rim-bulb" + (i % 2 ? " odd" : ""), fill: "#fff7c2" }, frame);
+    }
+  }
+
+  // ---------------- Lichterkette oben ----------------
+  function buildLights() {
+    const svg = $("lights");
+    const w = Math.max(320, window.innerWidth);
+    svg.setAttribute("viewBox", `0 0 ${w} 46`);
+    svg.innerHTML = "";
+    const gap = 38;
+    const count = Math.ceil(w / gap) + 1;
+    const startX = (w - (count - 1) * gap) / 2;
+    let d = `M${startX - gap / 2} 4`;
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * gap;
+      d += ` Q${x} 26 ${x + gap / 2} 4`;
+    }
+    el("path", { d, fill: "none", stroke: "#2b1a10", "stroke-width": "2" }, svg);
+    const cols = ["#ff4d4d", "#ffd34d", "#4dff88", "#5cc8ff", "#ff7ad9"];
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * gap;
+      const col = cols[i % cols.length];
+      const b = el("g", { class: "bulb", style: `animation-delay:${(i % 4) * 0.6}s` }, svg);
+      el("rect", { x: x - 3, y: 13, width: 6, height: 6, rx: 1, fill: "#1d3b2c" }, b);
+      el("ellipse", { cx: x, cy: 26, rx: 10, ry: 13, fill: col, opacity: "0.22" }, b);
+      el("ellipse", { cx: x, cy: 26, rx: 5.2, ry: 8, fill: col }, b);
+      el("ellipse", { cx: x - 1.6, cy: 23, rx: 1.4, ry: 2.6, fill: "#fff", opacity: "0.7" }, b);
+    }
+  }
+
+  // ---------------- Speisekarte ----------------
+  function buildMenu() {
+    const ul = $("menuList");
+    DISHES.forEach((d) => {
+      const li = document.createElement("li");
+      li.textContent = `${d.e} ${d.name}`;
+      ul.appendChild(li);
+    });
+    $("menuCount").textContent = `${N} Gerichte`;
+  }
+
+  // ---------------- Speicher (Verlauf) ----------------
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveHistory(h) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(h.slice(-30))); } catch (e) {}
+  }
+  const dayKey = (t) => new Date(t).toDateString();
+
+  function renderHistory() {
+    const h = loadHistory().slice().reverse();
+    const seen = new Set();
+    const items = [];
+    for (const entry of h) {           // pro Tag nur das letzte Ergebnis zeigen
+      const k = dayKey(entry.t);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const d = DISHES.find((x) => x.name === entry.n);
+      if (d) items.push({ d, t: entry.t });
+      if (items.length === 3) break;
+    }
+    const chips = $("chips");
+    chips.innerHTML = "";
+    items.forEach(({ d, t }) => {
+      const s = document.createElement("span");
+      s.className = "chip";
+      const date = new Date(t).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+      s.textContent = `${d.e} ${d.name}`;
+      const small = document.createElement("small");
+      small.textContent = date;
+      s.appendChild(small);
+      chips.appendChild(s);
+    });
+    $("history").hidden = items.length === 0;
+  }
+
+  // Zufällig wählen – aber nicht die letzten 3 Gerichte nochmal
+  function pickIndex() {
+    const recent = new Set(loadHistory().slice(-3).map((x) => x.n));
+    const pool = DISHES.map((d, i) => i).filter((i) => !recent.has(DISHES[i].name));
+    const list = pool.length ? pool : DISHES.map((d, i) => i);
+    let r;
+    if (window.crypto && crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      r = buf[0] / 4294967296;
+    } else {
+      r = Math.random();
+    }
+    return list[Math.floor(r * list.length)];
+  }
+
+  // ---------------- Ton ----------------
+  let soundOn = true;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
+  let actx = null;
+  let lastTick = 0;
+
+  function updateSoundBtn() {
+    const b = $("soundToggle");
+    b.textContent = soundOn ? "🔔" : "🔕";
+    b.setAttribute("aria-label", soundOn ? "Ton aus" : "Ton an");
+  }
+  function ensureAudio() {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!actx) actx = new AC();
+    if (actx.state === "suspended") actx.resume();
+  }
+  function tick() {
+    if (!soundOn || !actx) return;
+    const now = performance.now();
+    if (now - lastTick < 40) return;
+    lastTick = now;
+    const t = actx.currentTime;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(1500, t);
+    o.frequency.exponentialRampToValueAtTime(500, t + 0.035);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(actx.destination);
+    o.start(t);
+    o.stop(t + 0.06);
+  }
+  function bell(freq, t, dur = 0.9, vol = 0.16) {
+    [[1, vol], [2.76, vol * 0.25], [5.4, vol * 0.08]].forEach(([mult, v]) => {
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq * mult;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur / mult);
+      o.connect(g).connect(actx.destination);
+      o.start(t);
+      o.stop(t + dur);
+    });
+  }
+  // „Jingle Bells“-Anfang (gemeinfrei)
+  function jingle() {
+    if (!soundOn || !actx) return;
+    const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+    const q = 0.17;
+    const notes = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 3]];
+    let t = actx.currentTime + 0.05;
+    notes.forEach(([f, len]) => { bell(f, t, 0.8); t += q * len; });
+  }
+
+  // ---------------- Drehen ----------------
+  const wheelArea = $("wheelArea");
+  const spoon = $("spoon");
+  const spinBtn = $("spinBtn");
+  let rotation = 0;
+  let spinning = false;
+
+  function spin() {
+    if (spinning) return;
+    ensureAudio();
+    closeResult(true);
+    spinning = true;
+    wheelArea.classList.add("spinning");
+    spinBtn.disabled = true;
+    spinBtn.textContent = "🎅 Dreht sich…";
+
+    const idx = pickIndex();
+    const center = idx * SEG + SEG / 2;
+    const jitter = (Math.random() - 0.5) * SEG * 0.7;
+    const target = (((-(center + jitter)) % 360) + 360) % 360;
+    const current = ((rotation % 360) + 360) % 360;
+    let delta = target - current;
+    if (delta < 0) delta += 360;
+    const turns = reduceMotion ? 1 : 6 + Math.floor(Math.random() * 3);
+    const start = rotation;
+    const end = rotation + turns * 360 + delta;
+    const dur = reduceMotion ? 1200 : 5200 + Math.random() * 1300;
+    const t0 = performance.now();
+    let lastSeg = Math.floor(start / SEG);
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
+
+    function frameStep(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      rotation = start + (end - start) * ease(p);
+      disk.style.transform = `rotate(${rotation}deg)`;
+      const s = Math.floor(rotation / SEG);
+      if (s !== lastSeg) {
+        lastSeg = s;
+        tick();
+        spoon.classList.remove("flick");
+        void spoon.getBoundingClientRect();
+        spoon.classList.add("flick");
+      }
+      if (p < 1) {
+        requestAnimationFrame(frameStep);
+      } else {
+        finish(idx);
+      }
+    }
+    requestAnimationFrame(frameStep);
+  }
+
+  function finish(idx) {
+    spinning = false;
+    wheelArea.classList.remove("spinning");
+    spinBtn.disabled = false;
+    spinBtn.textContent = "🎄 Rad drehen!";
+
+    const d = DISHES[idx];
+    const h = loadHistory();
+    const today = dayKey(Date.now());
+    const spinsToday = h.filter((x) => dayKey(x.t) === today).length + 1;
+    h.push({ n: d.name, t: Date.now() });
+    saveHistory(h);
+    renderHistory();
+    showResult(d, spinsToday);
+  }
+
+  // ---------------- Ergebnis ----------------
+  const overlay = $("overlay");
+  const VERDICTS = [
+    "Das Christkind hat entschieden:",
+    "Na gut, zweiter Versuch …",
+    "Dritter Versuch?! Jetzt gilt's aber:",
+    "Oma Heidi sieht alles 👀 Letztes Wort:",
+  ];
+
+  function showResult(d, spinsToday) {
+    $("verdict").textContent = VERDICTS[Math.min(spinsToday, VERDICTS.length) - 1];
+    $("dishEmoji").textContent = d.e;
+    $("dishName").textContent = d.name;
+    $("quip").textContent = d.q;
+    $("live").textContent = `Heute gibt's ${d.name}.`;
+
+    const msg =
+      `🎄 Oma Heidis Weihnachts-Kochstube hat entschieden:\n\n` +
+      `${d.e} *${d.name}* ${d.e}\n\n` +
+      `„${d.q}“\n\n` +
+      `Selber drehen 👉 ${PAGE_URL}`;
+    $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+
+    overlay.setAttribute("aria-hidden", "false");
+    overlay.classList.add("show");
+    setTimeout(() => $("dishName").focus({ preventScroll: true }), 300);
+    jingle();
+    confetti();
+  }
+
+  function closeResult(silent) {
+    if (!overlay.classList.contains("show")) return;
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+    if (!silent) spinBtn.focus({ preventScroll: true });
+  }
+
+  // ---------------- Konfetti ----------------
+  const cCanvas = $("confetti");
+  const cCtx = cCanvas.getContext("2d");
+  let pieces = [];
+  let confettiRunning = false;
+
+  function sizeCanvas(c, ctx) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.floor(window.innerWidth * dpr);
+    c.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function confetti() {
+    if (reduceMotion) return;
+    sizeCanvas(cCanvas, cCtx);
+    const cols = ["#c8322b", "#f2c14e", "#1f7a4d", "#fff6e6", "#e2473f", "#5cc8ff"];
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < 140; i++) {
+      pieces.push({
+        x: w / 2 + (Math.random() - 0.5) * 60,
+        y: h * 0.42,
+        vx: (Math.random() - 0.5) * 13,
+        vy: -Math.random() * 15 - 5,
+        s: 5 + Math.random() * 6,
+        r: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.4,
+        c: cols[i % cols.length],
+        star: Math.random() < 0.18,
+        life: 0,
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      requestAnimationFrame(drawConfetti);
+    }
+  }
+
+  function drawStar(ctx, s) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? s * 0.45 : s;
+      const a = (i * Math.PI) / 5;
+      ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawConfetti() {
+    const w = window.innerWidth, h = window.innerHeight;
+    cCtx.clearRect(0, 0, w, h);
+    pieces = pieces.filter((p) => p.y < h + 30 && p.life < 260);
+    for (const p of pieces) {
+      p.life++;
+      p.vy += 0.32;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+      cCtx.save();
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate(p.r);
+      cCtx.fillStyle = p.c;
+      if (p.star) drawStar(cCtx, p.s);
+      else cCtx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * (0.6 + 0.4 * Math.abs(Math.sin(p.life / 6))));
+      cCtx.restore();
+    }
+    if (pieces.length) requestAnimationFrame(drawConfetti);
+    else { confettiRunning = false; cCtx.clearRect(0, 0, w, h); }
+  }
+
+  // ---------------- Schnee ----------------
+  const sCanvas = $("snow");
+  const sCtx = sCanvas.getContext("2d");
+  let flakes = [];
+
+  function initSnow() {
+    sizeCanvas(sCanvas, sCtx);
+    const w = window.innerWidth, h = window.innerHeight;
+    const count = reduceMotion ? 0 : Math.round(Math.min(90, (w * h) / 9000));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.8 + Math.random() * 2.4,
+      sp: 0.3 + Math.random() * 0.9,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.35 + Math.random() * 0.55,
+    }));
+  }
+
+  function drawSnow(t) {
+    const w = window.innerWidth, h = window.innerHeight;
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.fillStyle = "#fff";
+    for (const f of flakes) {
+      f.y += f.sp;
+      f.x += Math.sin(t / 1400 + f.ph) * 0.35;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      sCtx.globalAlpha = f.a;
+      sCtx.beginPath();
+      sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sCtx.fill();
+    }
+    sCtx.globalAlpha = 1;
+    if (flakes.length) requestAnimationFrame(drawSnow);
+  }
+
+  // ---------------- Kleinkram ----------------
+  function setNote() {
+    const now = new Date();
+    const m = now.getMonth(), d = now.getDate();
+    let txt = "";
+    if (m === 11 && d === 6) txt = "Heut ist Nikolaus! 🎅 Stiefel geputzt?";
+    else if (m === 11 && d < 24) {
+      const left = 24 - d;
+      txt = left === 1 ? "Nur noch 1× schlafen bis Heiligabend! 🎁" : `Noch ${left}× schlafen bis Heiligabend 🎁`;
+    }
+    else if (m === 11 && d === 24) txt = "Heute ist Heiligabend! 🎄✨";
+    else if (m === 11 && (d === 25 || d === 26)) txt = "Frohe Weihnachten! 🎄";
+    else if (m === 11) txt = "Guten Rutsch – und guten Appetit! 🎆";
+    else if (m === 0 && d <= 6) txt = "Frohes neues Jahr! 🍀";
+    else txt = "Guten Appetit! 😋";
+    $("note").textContent = txt;
+  }
+
+  function setupShare() {
+    const msg = `Oma, ab jetzt entscheidet das Glücksrad, was es zum Mittagessen gibt 😄🎄\n👉 ${PAGE_URL}`;
+    $("sharePage").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  }
+
+  // ---------------- Start ----------------
+  buildFrame();
+  buildWheel();
+  buildLights();
+  buildMenu();
+  renderHistory();
+  setNote();
+  setupShare();
+  updateSoundBtn();
+  initSnow();
+  requestAnimationFrame(drawSnow);
+
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
+
+  spinBtn.addEventListener("click", spin);
+  $("hub").addEventListener("click", spin);
+  $("againBtn").addEventListener("click", spin);
+  $("closeBtn").addEventListener("click", () => closeResult());
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeResult(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeResult(); });
+  $("soundToggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}
+    updateSoundBtn();
+    if (soundOn) { ensureAudio(); tick(); }
+  });
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const had = flakes.length;
+      buildLights();
+      initSnow();
+      if (!had && flakes.length) requestAnimationFrame(drawSnow);
+    }, 200);
+  });
+})();
+</script>
+</body>
+</html>
