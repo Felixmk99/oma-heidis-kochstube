@@ -1,0 +1,97 @@
+# Bei jeder Änderung: erst alle Tests (Chromium + Safari/WebKit),
+# und NUR wenn alles grün ist, wird die Webseite veröffentlicht.
+name: Tests & Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-und-veroeffentlichen-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests (iPhone, Safari & Computer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Test-Werkzeuge installieren
+        run: npm ci
+
+      - name: Browser installieren (Chromium + WebKit = Safari)
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Alle Tests
+        run: npm test
+
+      - name: Testbericht aufheben (nur wenn etwas schiefging)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testbericht
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  veroeffentlichen:
+    name: Webseite veröffentlichen
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Solange unter Settings → Pages noch „Deploy from a branch“ eingestellt ist,
+      # veröffentlicht GitHub selbst – dann hier nur ein Hinweis statt eines Fehlers.
+      - name: Ist „GitHub Actions“ als Quelle eingestellt?
+        id: quelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          typ=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo unbekannt)
+          echo "Pages-Quelle: $typ"
+          echo "typ=$typ" >> "$GITHUB_OUTPUT"
+          if [ "$typ" = "legacy" ]; then
+            echo "::warning title=Pages noch nicht umgestellt::Settings → Pages → Source auf „GitHub Actions“ stellen – erst dann ist die Webseite durch die Tests geschützt."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.quelle.outputs.typ != 'legacy'
+
+      - name: Nur die Webseiten-Dateien einpacken
+        if: steps.quelle.outputs.typ != 'legacy'
+        run: |
+          mkdir _site
+          cp index.html favicon.svg apple-touch-icon.png og-image.jpg .nojekyll _site/
+
+      - uses: actions/configure-pages@v6
+        if: steps.quelle.outputs.typ != 'legacy'
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.quelle.outputs.typ != 'legacy'
+        with:
+          path: _site
+
+      - name: Veröffentlichen
+        id: deployment
+        if: steps.quelle.outputs.typ != 'legacy'
+        uses: actions/deploy-pages@v5

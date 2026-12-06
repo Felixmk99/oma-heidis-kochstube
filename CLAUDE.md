@@ -1,0 +1,48 @@
+# Oma Heidis Weihnachts-Kochstube – Hinweise für Claude
+
+Weihnachtliches Glücksrad, das auswählt, was Oma Heidi zum Mittagessen kocht (Mo/Di/Mi).
+Eine einzige Datei `index.html` (HTML, CSS, JS inline), gehostet über GitHub Pages:
+https://felixmk99.github.io/oma-heidis-kochstube/
+
+## Arbeitsweise (vom Besitzer so gewünscht)
+
+- **Direkt auf `main` committen und pushen.** Keine Pull Requests und keine Nebenzweige,
+  außer der Besitzer verlangt es ausdrücklich.
+- Der Besitzer ist GitHub-Anfänger: auf Deutsch, einfach erklären, was du machst und was er tun muss.
+- Commits als `Felixmk99 <Felixmk99@users.noreply.github.com>`.
+
+## Tests – vor jedem Push Pflicht
+
+- Einmalig `npm install` (installiert Playwright und setzt `core.hooksPath` auf `.githooks`).
+- `git push` startet automatisch `npm run test:chromium` (Hook `.githooks/pre-push`).
+  Schlägt ein Test fehl: Fehler beheben, **nicht** mit `--no-verify` umgehen.
+- Bei GitHub läuft `.github/workflows/tests-und-veroeffentlichen.yml`: alle Tests inkl. WebKit
+  (Safari), und nur bei Erfolg wird die Seite veröffentlicht (Pages-Quelle „GitHub Actions“).
+- Jede Verhaltensänderung braucht passende Tests in `tests/*.spec.js`:
+  - `inhalt` – Gerichte/Joker-Listen, Rad-Aufbau, Vorschaubild, Firebase-Regeln
+  - `regeln` – Essenstage, 14-Uhr-Grenze, keine Wiederholung, fairer Zufall, Langzeit-Simulation
+  - `rad` – Drehung, Löffel = Ergebnis, Spannung, keine Seitenverbreiterung, Ton (läuft auch auf
+    kleinem iPhone und Computer)
+  - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, Doppelt Nachtisch
+  - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche
+  - `sync` – zwei Handys, Funkloch, verweigerte Rechte, kaputte Daten, Uhr-Abweichung
+  - `robust` – kaputter/voller/gesperrter Speicher, Neuladen beim Drehen
+- `tests/helpers.js`: nachgebaute Firebase-Datenbank (prüft die Regeln aus `firebase-regeln.json`),
+  steuerbarer Zufall (`__seed`, `__queue`), Fake-Uhr. `spinTo(page, "Gericht")` dreht gezielt.
+- Gerichte umbenennen/hinzufügen: Listen in `tests/inhalt.spec.js` mit anpassen.
+  Umbenennen trennt alte Verlaufseinträge vom Gericht (sie werden dann übersprungen).
+- Testbilder, `test-results/`, `playwright-report/` nie committen (stehen in `.gitignore`).
+
+## Wichtige Stellen in `index.html`
+
+- `DISHES`, `JOKERS`, `JOKER_CHANCE`, `NO_REPEAT_DAYS`, `LUNCH_DAYS`, `CUTOFF_HOUR`, `SHARED_DB_URL`.
+- Verlauf pro Essenstag `{ n, t, s, d, x, p? }` in `localStorage` (`omaHeidi.plan.v2`) und Firebase
+  (`oma-heidi/days/JJJJ-MM-TT`). Zusammenführen: neuestes `t` gewinnt, `x` wird vereinigt.
+- `window.__omaRad` ist die Test-Schnittstelle – nicht entfernen.
+- Änderungen an `firebase-regeln.json` muss der Besitzer selbst in der Firebase-Konsole einfügen.
+
+## Veröffentlichung prüfen
+
+Aus dem Container sind github.io und Firebase nicht erreichbar. Stattdessen:
+`gh api repos/Felixmk99/oma-heidis-kochstube/actions/runs?per_page=3` – beide Jobs müssen
+`success` sein.

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Läuft automatisch bei jedem "git push" (eingerichtet durch "npm install").
+# Schlägt ein Test fehl, wird NICHTS hochgeladen.
+# Nur im Notfall umgehen: git push --no-verify
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if [ ! -d node_modules/@playwright/test ]; then
+  echo "❌ Die Test-Werkzeuge fehlen. Bitte einmal 'npm install' ausführen und nochmal hochladen." >&2
+  exit 1
+fi
+
+echo "🧪 Teste Oma Heidis Kochstube vor dem Hochladen … (dauert ein paar Minuten)"
+if npm run --silent test:chromium; then
+  echo "✅ Alle Tests bestanden – wird hochgeladen."
+else
+  echo "" >&2
+  echo "❌ Mindestens ein Test ist fehlgeschlagen – es wurde NICHTS hochgeladen." >&2
+  echo "   Details stehen oben. Fehler beheben, dann nochmal 'git push'." >&2
+  exit 1
+fi

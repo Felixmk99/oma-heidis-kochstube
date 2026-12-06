@@ -1,0 +1,14 @@
+{
+  "name": "oma-heidis-kochstube",
+  "private": true,
+  "description": "Glücksrad für Oma Heidis Mittagessen – automatische Tests",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=iphone-chromium --project=iphone-se-chromium --project=desktop-chromium",
+    "test:bericht": "playwright show-report",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

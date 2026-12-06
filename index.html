@@ -378,6 +378,7 @@
     touch-action: manipulation;
   }
   .chip:active { background: rgba(255, 246, 230, .2); }
+  .chip.none { opacity: .75; }
   .history-hint {
     font-size: 12px;
     color: rgba(255, 246, 230, .5);
@@ -978,11 +979,12 @@
     const [y, m, d] = key.split("-").map(Number);
     return Math.round(Date.UTC(y, m - 1, d) / 86400000);
   };
-  const isDayKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
   const keyDate = (k) => {
     const [y, m, d] = k.split("-").map(Number);
     return new Date(y, m - 1, d);
   };
+  // echtes Datum im Format JJJJ-MM-TT (kein 31. Februar o. Ä.)
+  const isDayKey = (k) => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k) && dayKeyOf(keyDate(k).getTime()) === k;
   const addDays = (k, n) => {
     const d = keyDate(k);
     d.setDate(d.getDate() + n);
@@ -1022,10 +1024,18 @@
     };
   }
 
+  // Gespeicherten Verlauf laden – kaputte Einträge werden still aussortiert
   function loadDays() {
-    let days = null;
-    try { days = JSON.parse(localStorage.getItem(DAYS_KEY)); } catch (e) {}
-    return days && typeof days === "object" ? days : {};
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(DAYS_KEY)); } catch (e) {}
+    const days = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const k of Object.keys(raw)) {
+        const r = isDayKey(k) && cleanRec(raw[k]);
+        if (r) days[k] = raw[k].p ? Object.assign(r, { p: 1 }) : r;
+      }
+    }
+    return days;
   }
 
   function saveDays(days) {
@@ -1048,6 +1058,9 @@
     };
   }
   const sameRec = (a, b) => JSON.stringify(cleanRec(a)) === JSON.stringify(cleanRec(b));
+  // Zeitstempel für eine neue Änderung: immer neuer als der bisherige Stand –
+  // auch wenn die Uhr auf Omas Handy ein paar Minuten vorgeht.
+  const newStamp = (r) => Math.max(Date.now(), (r && r.t || 0) + 1);
 
   // Oben: Was gibt's am nächsten Essenstag?
   function renderPlan() {
@@ -1055,11 +1068,15 @@
     const k = lunchKeyOf(now);
     const rec = loadDays()[k];
     const item = rec && findItem(rec.n);
-    $("plan").hidden = !item;
-    $("sub").hidden = !!item;
-    if (!item) return;
+    const none = !!rec && rec.n === "";     // von Hand auf „Kein Oma-Essen“ gesetzt
+    if (!spinning) spinBtn.textContent = item && item.joker === "dessert" ? "🎡 Hauptspeise drehen" : "🎄 Rad drehen!";
+    $("plan").hidden = !item && !none;
+    $("sub").hidden = !$("plan").hidden;
+    if ($("plan").hidden) return;
     $("planDay").textContent = `📅 ${dayLabel(k, now)} gibt's:`;
-    $("planDish").textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰🍰" : "");
+    $("planDish").textContent = none ? "🚫 Kein Oma-Essen"
+      : item.joker === "dessert" ? "🍰🍰 Doppelt Nachtisch – Hauptspeise noch drehen!"
+      : `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰🍰" : "");
     $("planEdit").dataset.day = k;
   }
 
@@ -1074,12 +1091,12 @@
     for (const k of keys) {
       const rec = days[k];
       const item = findItem(rec.n);
-      if (!item) continue;
+      if (!item && rec.n !== "") continue;   // unbekanntes (z. B. umbenanntes) Gericht
       const c = document.createElement("button");
       c.type = "button";
-      c.className = "chip";
+      c.className = "chip" + (item ? "" : " none");
       c.dataset.day = k;
-      c.textContent = `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰" : "");
+      c.textContent = !item ? "🚫 Kein Oma-Essen" : `${item.e} ${item.name}` + (rec.d && !item.joker ? " + 🍰" : "");
       const small = document.createElement("small");
       small.textContent = shortDate(k);
       c.appendChild(small);
@@ -1131,9 +1148,9 @@
   function setDayManually(k, name) {
     const days = loadDays();
     const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
+    r.d = name && r.d ? 1 : 0;   // gewonnener Nachtisch bleibt – außer bei „Kein Oma-Essen“
     r.n = name;
-    r.d = 0;
-    r.t = Date.now();
+    r.t = newStamp(r);
     if (name) r.x = (r.x || []).concat(name).slice(-30);
     r.p = 1;
     days[k] = r;
@@ -1157,7 +1174,7 @@
   //  • nichts, was heute schon dran war oder an den letzten 2 Essenstagen
   //  • Gerichte, die es lange nicht gab, haben deutlich bessere Chancen
   //  • jedes Joker-Feld hat eine feste kleine Chance
-  function pickIndex(bonus, now = Date.now()) {
+  function pickIndex(mainOnly, now = Date.now()) {
     const days = loadDays();
     const today = lunchKeyOf(now);            // der Essenstag, für den gedreht wird
     const todayNum = dayNum(today);
@@ -1183,7 +1200,7 @@
       const lastName = days[today] && days[today].n;
       dishes = all.filter((i) => !ITEMS[i].joker && ITEMS[i].name !== lastName);
     }
-    const jokers = bonus ? [] : all.filter((i) => ITEMS[i].joker && !blocked.has(ITEMS[i].name));
+    const jokers = mainOnly ? [] : all.filter((i) => ITEMS[i].joker && !blocked.has(ITEMS[i].name));
 
     let r = rand();
     for (const i of jokers) {
@@ -1200,18 +1217,24 @@
   }
 
   // ---------------- Ergebnis speichern + abgleichen ----------------
-  function recordResult(item, bonus, k) {
+  // Steht für den Essenstag k gerade „Doppelt Nachtisch“ an?
+  //  pending: Joker gezogen, Hauptspeise fehlt noch
+  //  won:     Nachtisch gewonnen – bleibt für diesen Tag, auch beim Nachdrehen
+  function dessertState(k) {
+    const rec = loadDays()[k];
+    const item = rec && findItem(rec.n);
+    const pending = !!(item && item.joker === "dessert");
+    return { pending, won: pending || !!(rec && rec.d) };
+  }
+
+  function recordResult(item, k, ds = { pending: false, won: false }) {
     const days = loadDays();
     const r = days[k] || { n: "", t: 0, s: 0, d: 0, x: [] };
     r.x = (r.x || []).concat(item.name).slice(-30);
-    if (bonus) {
-      r.d = 1;
-    } else {
-      r.s = (r.s || 0) + 1;
-      r.d = item.joker === "dessert" ? 1 : 0;
-    }
+    if (!ds.pending) r.s = (r.s || 0) + 1;      // die Hauptspeise direkt nach dem Joker ist kein neuer Versuch
+    r.d = ds.won || item.joker === "dessert" ? 1 : 0;
     r.n = item.name;
-    r.t = Date.now();
+    r.t = newStamp(r);
     r.p = 1;                     // muss noch hochgeladen werden
     days[k] = r;
     saveDays(days);
@@ -1234,7 +1257,7 @@
   async function syncFromServer() {
     if (!SHARED_DB_URL || spinning) return;
     try {
-      const res = await fetch(`${SHARED_DB_URL}/${DB_PATH}.json?orderBy=%22%24key%22&limitToLast=60`, { cache: "no-store" });
+      const res = await fetch(`${SHARED_DB_URL}/${DB_PATH}.json?orderBy=%22%24key%22&limitToLast=150`, { cache: "no-store" });
       if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
       const remote = (await res.json()) || {};
       const days = loadDays();
@@ -1256,31 +1279,37 @@
   }
 
   let pushing = false;
+  let pushAgain = false;
   async function pushPending() {
-    if (!SHARED_DB_URL || pushing) return;
+    if (!SHARED_DB_URL) return;
+    if (pushing) { pushAgain = true; return; }   // läuft schon – danach gleich nochmal
     pushing = true;
-    try {
-      const all = loadDays();
-      const keys = Object.keys(all).filter((k) => isLunchKey(k) && all[k].p);
-      for (const k of keys) {
-        const url = `${SHARED_DB_URL}/${DB_PATH}/${k}.json`;
-        // vorher kurz nachsehen, ob Oma am selben Tag schon gedreht hat
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
-        const local = cleanRec(loadDays()[k]);
-        const merged = mergeRec(local, cleanRec(await res.json()));
-        const put = await fetch(url, { method: "PUT", body: JSON.stringify(cleanRec(merged)) });
-        if (!put.ok) throw Object.assign(new Error("HTTP " + put.status), { status: put.status });
-        const days = loadDays();
-        const stillSame = days[k] && days[k].t === local.t;
-        days[k] = Object.assign(cleanRec(mergeRec(cleanRec(days[k]), merged)), stillSame ? {} : { p: 1 });
-        saveDays(days);
+    do {
+      pushAgain = false;
+      try {
+        const all = loadDays();
+        const keys = Object.keys(all).filter((k) => isLunchKey(k) && all[k].p);
+        for (const k of keys) {
+          const url = `${SHARED_DB_URL}/${DB_PATH}/${k}.json`;
+          // vorher kurz nachsehen, ob Oma am selben Tag schon gedreht hat
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+          const local = cleanRec(loadDays()[k]);
+          const merged = mergeRec(local, cleanRec(await res.json()));
+          const put = await fetch(url, { method: "PUT", body: JSON.stringify(cleanRec(merged)) });
+          if (!put.ok) throw Object.assign(new Error("HTTP " + put.status), { status: put.status });
+          const days = loadDays();
+          const stillSame = days[k] && days[k].t === local.t;
+          days[k] = Object.assign(cleanRec(mergeRec(cleanRec(days[k]), merged)), stillSame ? {} : { p: 1 });
+          saveDays(days);
+        }
+        renderAll();
+        setSync("ok");
+      } catch (e) {
+        setSync(e.status === 401 || e.status === 403 ? "denied" : "offline");
+        pushAgain = false;                         // beim nächsten Abgleich wieder probieren
       }
-      renderAll();
-      setSync("ok");
-    } catch (e) {
-      setSync(e.status === 401 || e.status === 403 ? "denied" : "offline");
-    }
+    } while (pushAgain);
     pushing = false;
   }
 
@@ -1411,8 +1440,7 @@
   const easeOut = (t) => 1 - Math.pow(1 - t, 4);
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function spin(bonus) {
-    bonus = bonus === true;
+  function spin() {
     if (spinning) return;
     ensureAudio();
     closeResult(true);
@@ -1422,7 +1450,9 @@
     spinBtn.textContent = "🎅 Dreht sich…";
 
     const forDay = lunchKeyOf(Date.now());
-    const idx = pickIndex(bonus);
+    const ds = dessertState(forDay);
+    const mainOnly = ds.won;                 // nach „Doppelt Nachtisch“ nur noch Hauptspeisen
+    const idx = pickIndex(mainOnly);
 
     // Feld idx steht unter dem Löffel, solange die Drehung zwischen
     // -(idx+1)·SEG und -idx·SEG liegt. "entry" ist die Kante, an der es ankommt.
@@ -1435,7 +1465,7 @@
 
     let delta = mod(entry + inside, 360) - mod(rotation, 360);
     if (delta < 0) delta += 360;
-    const turns = reduceMotion ? 1 : (bonus ? 4 : 6) + Math.floor(rand() * 3);
+    const turns = reduceMotion ? 1 : (ds.pending ? 4 : 6) + Math.floor(rand() * 3);
     const start = rotation;
     const end = start + turns * 360 + delta;
     const stop1 = tease ? end - inside - gap : end;    // Halt kurz vor der Kante
@@ -1474,20 +1504,20 @@
       } else {
         rotation = end;
         disk.style.transform = `rotate(${rotation}deg)`;
-        finish(idx, bonus, forDay);
+        finish(idx, forDay, ds);
       }
     }
     requestAnimationFrame(frameStep);
   }
 
-  function finish(idx, bonus, forDay) {
+  function finish(idx, forDay, ds) {
     spinning = false;
     wheelArea.classList.remove("spinning");
     spinBtn.disabled = false;
     spinBtn.textContent = "🎄 Rad drehen!";
     const item = ITEMS[idx];
-    const rec = recordResult(item, bonus, forDay);
-    showResult(item, rec, bonus, forDay);
+    const rec = recordResult(item, forDay, ds);
+    showResult(item, rec, forDay, ds);
   }
 
   // ---------------- Ergebnis ----------------
@@ -1499,14 +1529,14 @@
     "Oma Heidi sieht alles 👀 Letztes Wort:",
   ];
 
-  function showResult(item, rec, bonus, forDay) {
+  function showResult(item, rec, forDay, ds) {
     let verdict = VERDICTS[Math.min(Math.max(rec.s, 1), VERDICTS.length) - 1];
     if (item.joker) verdict = "🃏 JOKER! 🃏";
-    if (bonus) verdict = "Und als Hauptspeise gibt's:";
+    if (ds.pending) verdict = "Und als Hauptspeise gibt's:";
     $("verdict").textContent = verdict;
     $("dishEmoji").textContent = item.e;
     $("dishName").textContent = item.name + (item.joker ? "!" : "");
-    $("quip").textContent = bonus ? `${item.q} Plus doppelt Nachtisch! 🍰🍰` : item.q;
+    $("quip").textContent = rec.d && !item.joker ? `${item.q} Plus doppelt Nachtisch! 🍰🍰` : item.q;
     const label = dayLabel(forDay);
     $("forDay").textContent = label === "Heute" ? "📅 Für heute" : label === "Morgen" ? "📅 Für morgen" : `📅 Für ${label}, ${keyDate(forDay).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}`;
     $("live").textContent = item.joker ? `Joker: ${item.name}.` : `${label} gibt's ${item.name}.`;
@@ -1695,10 +1725,10 @@
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
 
-  spinBtn.addEventListener("click", () => spin(false));
-  $("hub").addEventListener("click", () => spin(false));
-  $("againBtn").addEventListener("click", () => spin(false));
-  $("mainBtn").addEventListener("click", () => spin(true));
+  spinBtn.addEventListener("click", () => spin());
+  $("hub").addEventListener("click", () => spin());
+  $("againBtn").addEventListener("click", () => spin());
+  $("mainBtn").addEventListener("click", () => spin());
   $("closeBtn").addEventListener("click", () => closeResult());
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeResult(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeResult(); closePicker(); } });
@@ -1711,7 +1741,7 @@
   $("pickerNone").addEventListener("click", () => { if (pickerDay) setDayManually(pickerDay, ""); });
   picker.addEventListener("click", (e) => { if (e.target === picker) closePicker(); });
   // Plan aktuell halten (z. B. wenn es 14 Uhr wird)
-  setInterval(() => { if (!spinning) renderAll(); }, 60000);
+  setInterval(() => { if (!spinning) { renderAll(); setNote(); } }, 60000);
   $("soundToggle").addEventListener("click", () => {
     soundOn = !soundOn;
     try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (e) {}

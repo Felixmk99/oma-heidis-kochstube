@@ -1,0 +1,110 @@
+// Inhalt & Daten: Gerichte, Joker, Rad-Aufbau, Vorschaubild, Icons, Firebase-Regeln
+const fs = require("fs");
+const path = require("path");
+const { test, expect, D, DB_URL, HTML, ROOT } = require("./helpers");
+
+test.describe("Inhalt und Daten", () => {
+  test("Gerichte und Joker sind vollständig und eindeutig", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const info = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => ({ name: x.name, e: x.e, q: x.q, joker: x.joker || null, short: x.short || null })));
+    const dishes = info.filter((x) => !x.joker);
+    const jokers = info.filter((x) => x.joker);
+
+    expect(dishes.length).toBe(24);
+    expect(jokers.map((j) => j.name)).toEqual(["Oma entscheidet", "Wunschessen", "Opa wünscht sich was", "Doppelt Nachtisch"]);
+    expect(new Set(info.map((x) => x.name)).size, "doppelte Namen").toBe(info.length);
+    for (const x of info) {
+      expect(x.name.trim(), "leerer Name").not.toBe("");
+      expect(x.name.length, `"${x.name}" ist länger als die Datenbank erlaubt`).toBeLessThanOrEqual(60);
+      expect(x.e, `"${x.name}" hat kein Emoji`).toBeTruthy();
+      expect(x.q && x.q.length > 5, `"${x.name}" hat keinen Spruch`).toBeTruthy();
+    }
+    // Die Korrekturen aus dem Chat sind drin
+    for (const n of ["Knödel mit Pilzen", "Spinatknödel mit Butter", "Nudeln mit Tomatensoße", "Kartoffelgulasch", "Fleischpflanzerl", "Reiberdatschi"]) {
+      expect(dishes.map((d) => d.name)).toContain(n);
+    }
+    expect(dishes.map((d) => d.name)).not.toContain("Spinat mit Butter");
+  });
+
+  test("Speisekarte zeigt alle Gerichte und Joker", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    await expect(page.locator("#menuCount")).toHaveText("24 Gerichte");
+    await expect(page.locator("#menuList li")).toHaveCount(24);
+    await expect(page.locator("#menuJokers")).toContainText("4 goldene Joker-Felder");
+    for (const j of ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was", "Doppelt Nachtisch"]) {
+      await expect(page.locator("#menuJokers")).toContainText(j);
+    }
+  });
+
+  test("Rad: Joker nie nebeneinander, Nachbarfelder nie gleichfarbig", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const fills = await page.evaluate(() => [...document.querySelectorAll("#disk > path")].map((p) => p.getAttribute("fill")));
+    const jokers = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => !!x.joker));
+    expect(fills.length).toBe(28);
+    for (let i = 0; i < fills.length; i++) {
+      const j = (i + 1) % fills.length;
+      expect(fills[i], `Feld ${i} und ${j} haben dieselbe Farbe`).not.toBe(fills[j]);
+      expect(jokers[i] && jokers[j], `Joker ${i} und ${j} liegen nebeneinander`).toBeFalsy();
+    }
+  });
+
+  test("Rad: jede Beschriftung passt zwischen Mitte und Emoji", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    await page.evaluate(() => document.fonts && document.fonts.ready);
+    const labels = await page.evaluate(() => [...document.querySelectorAll("#disk text[text-anchor='end']")].map((t) => ({
+      text: t.textContent, len: t.getComputedTextLength(), size: parseFloat(t.getAttribute("font-size")),
+    })));
+    expect(labels.length).toBe(28);
+    for (const l of labels) {
+      expect(l.size, `"${l.text}" zu klein`).toBeGreaterThanOrEqual(9.5);
+      expect(l.len, `"${l.text}" ragt in die Mitte`).toBeLessThanOrEqual(80);
+    }
+  });
+
+  test("Vorschau für WhatsApp, Icons und Handy-Einstellungen", async ({ page, request, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    await expect(page).toHaveTitle(/Oma Heidis Weihnachts-Kochstube/);
+    const meta = (sel) => page.locator(sel).getAttribute("content");
+    expect(await meta('meta[name="viewport"]')).toContain("viewport-fit=cover");
+    const ogImage = await meta('meta[property="og:image"]');
+    const ogUrl = await meta('meta[property="og:url"]');
+    expect(ogImage).toMatch(/^https:\/\/felixmk99\.github\.io\/oma-heidis-kochstube\/og-image\.jpg$/);
+    expect(ogUrl).toBe("https://felixmk99.github.io/oma-heidis-kochstube/");
+
+    const og = fs.readFileSync(path.join(ROOT, "og-image.jpg"));
+    expect(og.length, "WhatsApp zeigt Vorschaubilder nur bis ca. 300 KB").toBeLessThan(300 * 1024);
+    expect(og[0] === 0xff && og[1] === 0xd8, "og-image.jpg ist kein JPEG").toBeTruthy();
+
+    const icon = fs.readFileSync(path.join(ROOT, "apple-touch-icon.png"));
+    expect(icon.readUInt32BE(16), "Icon-Breite").toBe(180);
+    expect(icon.readUInt32BE(20), "Icon-Höhe").toBe(180);
+
+    for (const f of ["favicon.svg", "apple-touch-icon.png", "og-image.jpg"]) {
+      const res = await request.get("/" + f);
+      expect(res.ok(), `${f} fehlt`).toBeTruthy();
+    }
+    expect(fs.readFileSync(path.join(ROOT, "favicon.svg"), "utf8")).toContain("<svg");
+  });
+
+  test("Firebase: Adresse und Regeln passen zum Code", async () => {
+    expect(DB_URL).toMatch(/^https:\/\/[a-z0-9-]+\.europe-west1\.firebasedatabase\.app$/);
+    const rules = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase-regeln.json"), "utf8")).rules;
+    expect(rules[".read"]).toBe(false);
+    expect(rules[".write"]).toBe(false);
+    const day = rules["oma-heidi"].days.$day;
+    expect(rules["oma-heidi"].days[".read"]).toBe(true);
+    expect(day[".write"]).toBe("newData.exists()");
+    expect(Object.keys(day).sort()).toEqual(["$other", ".validate", ".write", "d", "n", "s", "t", "x"].sort());
+    // Der Code schickt genau diese Felder
+    const cleanRec = HTML.slice(HTML.indexOf("function cleanRec"), HTML.indexOf("function loadDays"));
+    for (const f of ["n:", "t:", "s:", "d:", "x:"]) expect(cleanRec).toContain(f);
+    expect(HTML).toContain('const DB_PATH = "oma-heidi/days";');
+  });
+
+  test("Seite teilen: WhatsApp-Link enthält die Adresse", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const href = await page.locator("#sharePage").getAttribute("href");
+    expect(href.startsWith("https://wa.me/?text=")).toBeTruthy();
+    expect(decodeURIComponent(href)).toContain("127.0.0.1:4173/");
+  });
+});

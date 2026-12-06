@@ -11,7 +11,8 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
 - **Plan statt Eintragen:** Jede Drehung zählt automatisch für den nächsten Essenstag
   (Mo, Di, Mi; am Essenstag selbst bis 14 Uhr für heute). Die letzte Drehung gewinnt.
   Oben steht groß „📅 Morgen gibt's: …“. War es doch was anderes: **✏️ ändern** antippen
-  oder unten im Verlauf einen Tag antippen und das richtige Gericht wählen.
+  oder unten im Verlauf einen Tag antippen und das richtige Gericht wählen
+  (oder „🚫 Kein Oma-Essen“, falls es ausfiel – lässt sich jederzeit zurückändern).
 - **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war (oder für diesen Tag schon gedreht wurde), kommt nicht
 - **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
   (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
@@ -49,7 +50,31 @@ Ohne `SHARED_DB_URL` merkt sich jedes Handy seinen eigenen Verlauf. Einrichtung:
 
 Gespeichert werden nur Datum, Gericht und Anzahl der Drehungen.
 
+## Automatische Tests
+
+Im Ordner `tests/` stehen über 150 automatische Prüfungen (mit [Playwright](https://playwright.dev)),
+die die Seite wie ein echtes Handy bedienen: drehen, Joker, Doppelt Nachtisch, Plan und 14-Uhr-Grenze,
+keine Wiederholung, fairer Zufall (Simulation über 600 Essenstage), zwei Handys mit gemeinsamem
+Verlauf, Funkloch, kaputte Daten, Ton, Querformat, kleines iPhone, Computer …
+Die Firebase-Datenbank wird dabei nachgebaut und prüft jeden Schreibversuch nach denselben Regeln
+wie `firebase-regeln.json`.
+
+```bash
+npm install            # einmalig: Test-Werkzeuge + automatische Prüfung vor jedem Hochladen
+npm run test:chromium  # alle Tests in Chromium (ein paar Minuten)
+npm test               # alles, was eingestellt ist (bei GitHub zusätzlich Safari/WebKit)
+```
+
+Es gibt zwei Sicherungen:
+
+1. **Vor dem Hochladen** (`.githooks/pre-push`): `git push` startet die Tests. Schlägt einer fehl,
+   wird nichts hochgeladen.
+2. **Bei GitHub** (`.github/workflows/tests-und-veroeffentlichen.yml`): Nach jedem Hochladen laufen
+   alle Tests nochmal – auch mit Safari-Technik (WebKit) wie auf dem iPhone. **Nur wenn alles grün
+   ist, wird die Webseite veröffentlicht.** Den Stand siehst du im Tab *Actions*.
+
 ## Online stellen
 
-GitHub Pages: Settings → Pages → *Deploy from a branch* → `main`, `/ (root)`.
-Jede Änderung auf `main` ist nach ca. 1–2 Minuten live.
+GitHub Pages: Settings → Pages → *Source:* **GitHub Actions**.
+Dann veröffentlicht der Workflow oben die Seite – aber nur, wenn alle Tests bestanden sind.
+Jede Änderung auf `main` ist nach ca. 5–10 Minuten live (Tests + Veröffentlichen).
