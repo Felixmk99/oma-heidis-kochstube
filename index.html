@@ -49,6 +49,10 @@
 
   html { -webkit-text-size-adjust: 100%; }
 
+  /* Nichts darf seitlich über den Bildschirm hinausragen (sonst wackelt die Seite auf dem iPhone) */
+  html, body { overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -193,7 +197,12 @@
     box-shadow: 0 14px 30px rgba(0, 0, 0, .5);
   }
   .wheel-area > * { position: absolute; }
-  .frame, .disk { inset: 0; width: 100%; height: 100%; }
+  .frame, .disk, .disk-clip { inset: 0; width: 100%; height: 100%; }
+  /* Das gedrehte Rad ist ein Quadrat: schräg gestellt ragen seine Ecken über
+     den Rand hinaus. Dieser Rahmen schneidet sie ab, damit die Seite beim
+     Drehen nicht breiter wird. */
+  .disk-clip { overflow: hidden; border-radius: 50%; }
+  .disk { position: absolute; }
   .frame { pointer-events: none; }
   .disk {
     will-change: transform;
@@ -535,7 +544,9 @@
   <p class="sub">Schluss mit <q>Was magst denn essen?</q><br>Ab heut entscheidet das Rad.</p>
 
   <div class="wheel-area" id="wheelArea">
-    <svg class="disk" id="disk" viewBox="-210 -210 420 420" role="img" aria-label="Glücksrad mit Omas Gerichten"></svg>
+    <div class="disk-clip">
+      <svg class="disk" id="disk" viewBox="-210 -210 420 420" role="img" aria-label="Glücksrad mit Omas Gerichten"></svg>
+    </div>
     <svg class="frame" id="frame" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
 
     <!-- Kochlöffel als Zeiger -->
