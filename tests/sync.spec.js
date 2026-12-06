@@ -43,7 +43,7 @@ test.describe("Gemeinsamer Verlauf", () => {
     expect(res.verdict, "Oma sieht: zweiter Versuch").toBe("Na gut, zweiter Versuch …");
     await expect.poll(() => db.days["2026-12-07"].n).toBe("Lasagne");
 
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     await expect.poll(() => planText(page)).toBe("📅 Heute gibt's: 🥧 Lasagne");
     const mine = (await days(page))["2026-12-07"];
     expect(mine).toMatchObject({ n: "Lasagne", s: 2 });
@@ -70,7 +70,7 @@ test.describe("Gemeinsamer Verlauf", () => {
     expect((await days(page))["2026-12-07"].p, "wartet aufs Hochladen").toBe(1);
     expect(db.days).toEqual({});
     db.mode = "ok";
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     await expect.poll(() => db.days["2026-12-07"] && db.days["2026-12-07"].n).toBe("Gulasch");
     await expect.poll(() => syncText(page)).toBe(OK);
     await expect.poll(async () => (await days(page))["2026-12-07"].p).toBeUndefined();
@@ -84,11 +84,11 @@ test.describe("Gemeinsamer Verlauf", () => {
     await openAt(oma, MON(9, 2));
     await spinTo(oma, "Lasagne");
     db.mode = "ok";
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     await expect.poll(() => db.days["2026-12-07"] && db.days["2026-12-07"].n).toBe("Gulasch");
-    await oma.clock.runFor(61_000);
+    await oma.clock.fastForward(61_000);
     await expect.poll(() => db.days["2026-12-07"].n).toBe("Lasagne");
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     await expect.poll(() => planText(page)).toBe("📅 Heute gibt's: 🥧 Lasagne");
     await expect.poll(() => planText(oma)).toBe("📅 Heute gibt's: 🥧 Lasagne");
     expect([...db.days["2026-12-07"].x].sort(), "beide Ergebnisse bleiben für die Sperre erhalten").toEqual(["Gulasch", "Lasagne"]);
@@ -103,7 +103,7 @@ test.describe("Gemeinsamer Verlauf", () => {
     await expect.poll(() => planText(page)).toBe("📅 Heute gibt's: 🥧 Lasagne");
     await spinTo(page, "Gulasch");
     await expect.poll(() => db.days["2026-12-07"].n).toBe("Gulasch");
-    await oma.clock.runFor(61_000);
+    await oma.clock.fastForward(61_000);
     await expect.poll(() => planText(oma)).toBe("📅 Heute gibt's: 🍲 Gulasch");
   });
 
@@ -201,7 +201,7 @@ test.describe("Gemeinsamer Verlauf", () => {
     page.on("request", (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol)) hosts.add(u.host); });
     await openAt(page, MON(9));
     await spinTo(page, "Gulasch");
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     const allowed = ["127.0.0.1:4173", DB_HOST, "fonts.googleapis.com", "fonts.gstatic.com"];
     expect([...hosts].filter((h) => !allowed.includes(h))).toEqual([]);
   });

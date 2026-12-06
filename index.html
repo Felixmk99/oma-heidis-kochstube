@@ -907,10 +907,11 @@
       let len = 0;
       try { len = t.getComputedTextLength(); } catch (e) { return; }
       if (len > maxLen) {
-        const size = Math.max(9.5, 15 * maxLen / len);
-        t.setAttribute("font-size", size.toFixed(2));
-        // Selbst in kleinster Schrift zu lang? Dann etwas schmaler statt noch kleiner.
-        if (len * size / 15 > maxLen) {
+        t.setAttribute("font-size", Math.max(9.5, 15 * maxLen / len).toFixed(2));
+        // Nachmessen (kleine Schrift wird je nach Handy etwas anders gerundet). Immer noch
+        // zu lang, z. B. weil schon die kleinste Größe erreicht ist? Dann etwas schmaler setzen.
+        try { len = t.getComputedTextLength(); } catch (e) { return; }
+        if (len > maxLen) {
           t.setAttribute("textLength", String(maxLen));
           t.setAttribute("lengthAdjust", "spacingAndGlyphs");
         }

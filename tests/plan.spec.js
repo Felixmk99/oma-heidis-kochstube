@@ -51,7 +51,7 @@ test.describe("Plan oben", () => {
     await openWith(page, openAt, D(2026, 12, 7, 13, 58), { "2026-12-07": rec("Gulasch"), "2026-12-08": rec("Lasagne") });
     expect(await planText(page)).toBe("📅 Heute gibt's: 🍲 Gulasch");
     expect(await chips(page)).toEqual([]);
-    await page.clock.runFor(3 * 60_000);
+    await page.clock.fastForward(3 * 60_000);
     expect(await planText(page)).toBe("📅 Morgen gibt's: 🥧 Lasagne");
     expect((await chips(page)).map((c) => c.text)).toEqual(["🍲 Gulasch"]);
   });
@@ -59,7 +59,7 @@ test.describe("Plan oben", () => {
   test("Mitternacht: aus „Morgen“ wird „Heute“", async ({ page, openAt }) => {
     await openWith(page, openAt, D(2026, 12, 6, 23, 58), { "2026-12-07": rec("Gulasch") });
     expect(await planText(page)).toBe("📅 Morgen gibt's: 🍲 Gulasch");
-    await page.clock.runFor(3 * 60_000);
+    await page.clock.fastForward(3 * 60_000);
     expect(await planText(page)).toBe("📅 Heute gibt's: 🍲 Gulasch");
   });
 });
@@ -205,7 +205,7 @@ test.describe("Sprüche unterm Rad (Datum)", () => {
   test("Spruch wechselt um Mitternacht von allein", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 23, 23, 59, 30));
     await expect(page.locator("#note")).toHaveText("Nur noch 1× schlafen bis Heiligabend! 🎁");
-    await page.clock.runFor(61_000);
+    await page.clock.fastForward(61_000);
     await expect(page.locator("#note")).toHaveText("Heute ist Heiligabend! 🎄✨");
   });
 });
