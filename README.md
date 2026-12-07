@@ -52,7 +52,7 @@ Gespeichert werden nur Datum, Gericht und Anzahl der Drehungen.
 
 ## Automatische Tests
 
-Im Ordner `tests/` stehen über 150 automatische Prüfungen (mit [Playwright](https://playwright.dev)),
+Im Ordner `tests/` stehen über 100 automatische Prüfungen (mit [Playwright](https://playwright.dev)),
 die die Seite wie ein echtes Handy bedienen: drehen, Joker, Plan und 14-Uhr-Grenze,
 keine Wiederholung, fairer Zufall (Simulation über 600 Essenstage), zwei Handys mit gemeinsamem
 Verlauf, Funkloch, kaputte Daten, Ton, Querformat, kleines iPhone, Computer …
@@ -77,4 +77,4 @@ Es gibt zwei Sicherungen:
 
 GitHub Pages: Settings → Pages → *Source:* **GitHub Actions**.
 Dann veröffentlicht der Workflow oben die Seite – aber nur, wenn alle Tests bestanden sind.
-Jede Änderung auf `main` ist nach ca. 5–10 Minuten live (Tests + Veröffentlichen).
+Jede Änderung auf `main` ist nach ca. 3–4 Minuten live (Tests + Veröffentlichen).

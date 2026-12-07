@@ -27,6 +27,10 @@ https://felixmk99.github.io/oma-heidis-kochstube/
   - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche
   - `sync` – zwei Handys, Funkloch, verweigerte Rechte, kaputte Daten, Uhr-Abweichung
   - `robust` – kaputter/voller/gesperrter Speicher, Neuladen beim Drehen
+- Tempo: Standardmäßig laufen die Tests mit „Bewegung reduzieren“ (kurze Drehung, kein Schnee/Konfetti).
+  Nur `rad.spec.js` prüft die volle Animation. Tests mit Tag `@bildschirm` laufen zusätzlich auf
+  kleinem iPhone und Computer; WebKit (nur bei GitHub) prüft `inhalt`, `rad`, `ergebnis`, `plan`.
+  Neue Tests schlank halten: ganzer Lauf soll lokal unter ca. 2 Minuten bleiben.
 - `tests/helpers.js`: nachgebaute Firebase-Datenbank (prüft die Regeln aus `firebase-regeln.json`),
   steuerbarer Zufall (`__seed`, `__queue`), Fake-Uhr. `spinTo(page, "Gericht")` dreht gezielt.
 - Gerichte umbenennen/hinzufügen: Listen in `tests/inhalt.spec.js` mit anpassen.

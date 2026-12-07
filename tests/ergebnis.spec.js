@@ -38,18 +38,18 @@ test.describe("Ergebnis-Karte", () => {
     });
   }
 
-  for (const how of ["X-Knopf", "Tippen daneben", "Escape-Taste"]) {
-    test(`schließen per ${how}`, async ({ page, openAt }) => {
-      await openAt(page, MONDAY);
-      await spinTo(page, "Gulasch");
+  test("schließen per X-Knopf, Tippen daneben und Escape-Taste", async ({ page, openAt }) => {
+    await openAt(page, MONDAY);
+    for (const [how, dish] of [["X-Knopf", "Gulasch"], ["Tippen daneben", "Lasagne"], ["Escape-Taste", "Suppe"]]) {
+      await spinTo(page, dish);
       if (how === "X-Knopf") await page.click("#closeBtn");
       if (how === "Tippen daneben") await page.mouse.click(5, 5);
       if (how === "Escape-Taste") await page.keyboard.press("Escape");
-      await expect(page.locator("#overlay")).not.toHaveClass(/show/);
-      await expect(page.locator("#overlay")).toHaveAttribute("aria-hidden", "true");
-      await expect(page.locator("#spinBtn")).toBeEnabled();
-    });
-  }
+      await expect(page.locator("#overlay"), how).not.toHaveClass(/show/);
+      await expect(page.locator("#overlay"), how).toHaveAttribute("aria-hidden", "true");
+      await expect(page.locator("#spinBtn"), how).toBeEnabled();
+    }
+  });
 
   test("Tippen auf die Karte selbst schließt sie nicht", async ({ page, openAt }) => {
     await openAt(page, MONDAY);

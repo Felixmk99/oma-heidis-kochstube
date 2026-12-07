@@ -31,13 +31,13 @@ test.describe("Essenstage (Mo/Di/Mi, Grenze 14 Uhr)", () => {
     ["Zeitumstellung Herbst (So 25.10.2026)", D(2026, 10, 25, 19), "2026-10-26"],
     ["Schaltjahr 29.2.2028 (Di) 15:00 → Mi 1.3.", D(2028, 2, 29, 15), "2028-03-01"],
   ];
-  for (const [label, time, want] of cases) {
-    test(label, async ({ page, openAt }) => {
-      await openAt(page, D(2026, 12, 7, 10));
+  test("Tabelle: Wann zählt eine Drehung für welchen Essenstag?", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    for (const [label, time, want] of cases) {
       const got = await page.evaluate((t) => window.__omaRad.lunchKeyOf(t), time.getTime());
-      expect(got).toBe(want);
-    });
-  }
+      expect.soft(got, label).toBe(want);
+    }
+  });
 });
 
 test.describe("Keine Wiederholung", () => {

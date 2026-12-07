@@ -1,4 +1,4 @@
-# Bei jeder Änderung: erst alle Tests (Chromium + Safari/WebKit),
+# Bei jeder Änderung: erst alle Tests (Chromium + Safari/WebKit, gleichzeitig auf zwei Rechnern),
 # und NUR wenn alles grün ist, wird die Webseite veröffentlicht.
 name: Tests & Veröffentlichen
 
@@ -17,9 +17,19 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests (iPhone, Safari & Computer)
+    name: Tests (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chromium – iPhone, kleines iPhone & Computer
+            browser: chromium
+            command: npm run test:chromium
+          - name: Safari-Technik (WebKit) – iPhone
+            browser: webkit
+            command: npx playwright test --project=iphone-webkit
     steps:
       - uses: actions/checkout@v7
 
@@ -31,17 +41,17 @@ jobs:
       - name: Test-Werkzeuge installieren
         run: npm ci
 
-      - name: Browser installieren (Chromium + WebKit = Safari)
-        run: npx playwright install --with-deps chromium webkit
+      - name: Browser installieren
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Alle Tests
-        run: npm test
+      - name: Tests
+        run: ${{ matrix.command }}
 
       - name: Testbericht aufheben (nur wenn etwas schiefging)
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: testbericht
+          name: testbericht-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/

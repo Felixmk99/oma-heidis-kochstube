@@ -179,8 +179,8 @@ const test = base.extend({
   newDevice: async ({ browser, db, errors, openAt }, use, testInfo) => {
     const contexts = [];
     await use(async (name = "Oma") => {
-      const { viewport, isMobile, hasTouch, userAgent, deviceScaleFactor, baseURL } = testInfo.project.use;
-      const context = await browser.newContext({ viewport, isMobile, hasTouch, userAgent, deviceScaleFactor, baseURL });
+      const { viewport, isMobile, hasTouch, userAgent, deviceScaleFactor, baseURL, reducedMotion } = testInfo.project.use;
+      const context = await browser.newContext({ viewport, isMobile, hasTouch, userAgent, deviceScaleFactor, baseURL, reducedMotion });
       contexts.push(context);
       await prepareContext(context, db);
       const page = await context.newPage();

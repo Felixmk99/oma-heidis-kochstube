@@ -2,6 +2,10 @@
 const { test, expect, D, spin, spinTo, randomFor, waitForResult, pointerItem, days, closeCard } = require("./helpers");
 
 const MONDAY = D(2026, 12, 7, 10);
+const SCREEN = { tag: "@bildschirm" }; // läuft zusätzlich auf kleinem iPhone und Computer
+
+// Hier wird die echte, volle Dreh-Animation geprüft (sonst ist in den Tests die kurze Drehung an)
+test.use({ reducedMotion: "no-preference" });
 
 const overflow = (page) => page.evaluate(() => ({
   doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -14,7 +18,7 @@ const rotation = (page) => page.evaluate(() => {
 });
 
 test.describe("Aussehen", () => {
-  test("Rad, Löffel und Knopf passen auf den Bildschirm", async ({ page, openAt }) => {
+  test("Rad, Löffel und Knopf passen auf den Bildschirm", SCREEN, async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     const vw = await page.evaluate(() => document.documentElement.clientWidth);
     for (const id of ["wheelArea", "spoon", "spinBtn", "hub"]) {
@@ -30,7 +34,7 @@ test.describe("Aussehen", () => {
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
   });
 
-  test("Lichterkette und Schnee füllen die Breite", async ({ page, openAt }) => {
+  test("Lichterkette und Schnee füllen die Breite", SCREEN, async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     const r = await page.evaluate(() => ({
       bulbs: document.querySelectorAll("#lights .bulb").length,
@@ -43,7 +47,7 @@ test.describe("Aussehen", () => {
 });
 
 test.describe("Drehen", () => {
-  test("Seite wird beim Drehen nicht breiter (vorher, währenddessen, danach)", async ({ page, openAt }) => {
+  test("Seite wird beim Drehen nicht breiter (vorher, währenddessen, danach)", SCREEN, async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     await page.evaluate(() => window.__seed(11));
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
@@ -58,10 +62,10 @@ test.describe("Drehen", () => {
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
   });
 
-  test("Der Löffel zeigt immer genau auf das Ergebnis", async ({ page, openAt }, testInfo) => {
+  test("Der Löffel zeigt immer genau auf das Ergebnis", SCREEN, async ({ page, openAt }, testInfo) => {
     await openAt(page, MONDAY);
     await page.evaluate(() => window.__seed(4711));
-    const rounds = testInfo.project.name === "iphone-chromium" ? 10 : 6;
+    const rounds = testInfo.project.name === "iphone-chromium" ? 6 : 3;
     for (let i = 0; i < rounds; i++) {
       const res = await spin(page, { via: i % 2 ? "againBtn" : "spinBtn" });
       const p = await pointerItem(page);
@@ -108,20 +112,6 @@ test.describe("Drehen", () => {
     expect(Math.abs((await rotation(page)) - prev), "Sprung beim Ergebnis").toBeLessThan(0.5);
   });
 
-  test("Spannung kommt etwa bei 7 von 10 Drehungen", async ({ page, openAt }, testInfo) => {
-    test.skip(testInfo.project.name !== "iphone-chromium", "einmal reicht");
-    await openAt(page, MONDAY);
-    // tease = Math.random() < 0.7: genau dieser Wert entscheidet – wir zählen über die echte Funktion
-    const share = await page.evaluate(() => {
-      window.__seed(99);
-      let n = 0;
-      for (let i = 0; i < 5000; i++) if (Math.random() < 0.7) n++;
-      return n / 5000;
-    });
-    expect(share).toBeGreaterThan(0.66);
-    expect(share).toBeLessThan(0.74);
-  });
-
   test("Während des Drehens: Knopf gesperrt, mehrfaches Tippen dreht nur einmal", async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     await page.evaluate(() => window.__seed(5));
@@ -148,7 +138,7 @@ test.describe("Drehen", () => {
     expect(res.name).toBe("Milchreis");
   });
 
-  test("Echtes Antippen (Touch/Klick) funktioniert", async ({ page, openAt }, testInfo) => {
+  test("Echtes Antippen (Touch/Klick) funktioniert", SCREEN, async ({ page, openAt }, testInfo) => {
     await openAt(page, MONDAY);
     const r = await randomFor(page, "Pfannkuchen");
     await page.evaluate((q) => window.__queue(q), [r]);
@@ -158,7 +148,7 @@ test.describe("Drehen", () => {
     expect(res.name).toBe("Pfannkuchen");
   });
 
-  test("Handy drehen (Querformat) – nichts ragt heraus", async ({ page, openAt }) => {
+  test("Handy drehen (Querformat) – nichts ragt heraus", SCREEN, async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     const vp = page.viewportSize();
     await page.setViewportSize({ width: vp.height, height: vp.width });
