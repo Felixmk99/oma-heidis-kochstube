@@ -118,4 +118,35 @@ test.describe("Inhalt und Daten", () => {
     expect(href.startsWith("https://wa.me/?text=")).toBeTruthy();
     expect(decodeURIComponent(href)).toContain("127.0.0.1:4173/");
   });
+
+  test("Adventskalender: jeder Tag vom 1. Dezember bis 6. Januar hat einen eigenen Spruch", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const r = await page.evaluate(() => {
+      const of = (y, m, d) => window.__omaRad.dailyOf(new Date(y, m - 1, d, 10));
+      const days = [];
+      for (let d = 1; d <= 31; d++) days.push(of(2026, 12, d));
+      for (let d = 1; d <= 6; d++) days.push(of(2027, 1, d));
+      return {
+        days,
+        // andere Jahre: gleicher Spruch am gleichen Datum
+        sameIn2030: JSON.stringify(of(2030, 12, 7)) === JSON.stringify(of(2026, 12, 7)),
+        outside: [of(2026, 11, 30), of(2027, 1, 7), of(2027, 6, 15)],
+      };
+    });
+    expect(r.days).toHaveLength(37);
+    for (const [i, day] of r.days.entries()) {
+      expect(day, `Tag ${i + 1}`).not.toBeNull();
+      expect(day.text.trim().length, `Tag ${i + 1} hat Text`).toBeGreaterThan(10);
+      expect(day.text.length, `Tag ${i + 1} nicht zu lang: ${day.text}`).toBeLessThanOrEqual(90);
+    }
+    const texts = r.days.map((x) => x.text);
+    expect(new Set(texts).size, "kein Spruch doppelt").toBe(texts.length);
+    expect(r.days.slice(0, 24).map((x) => x.tag)).toEqual(Array.from({ length: 24 }, (_, i) => `Türchen ${i + 1}`));
+    expect(r.days.slice(24).map((x) => x.tag)).toEqual([
+      "1. Weihnachtstag", "2. Weihnachtstag", "Zwischen den Jahren", "Zwischen den Jahren", "Zwischen den Jahren",
+      "Zwischen den Jahren", "Silvester", "Neujahr", "Neues Jahr", "Neues Jahr", "Neues Jahr", "Neues Jahr", "Dreikönigstag",
+    ]);
+    expect(r.sameIn2030).toBe(true);
+    expect(r.outside).toEqual([null, null, null]);
+  });
 });

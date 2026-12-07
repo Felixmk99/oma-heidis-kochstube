@@ -352,6 +352,30 @@
     font-weight: 700;
     color: var(--gold);
     line-height: 1.15;
+    text-wrap: balance;
+  }
+  .daily {
+    margin: 10px auto 0;
+    max-width: 340px;
+    padding: 0 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--cream);
+    text-wrap: pretty;
+  }
+  .daily-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: 1px;
   }
 
   /* ---------- Verlauf ---------- */
@@ -683,6 +707,7 @@
 
   <button class="spin-btn" id="spinBtn" type="button">🎄 Rad drehen!</button>
   <p class="note" id="note"></p>
+  <p class="daily" id="daily" hidden><span class="daily-tag" id="dailyTag"></span><span id="dailyText"></span></p>
 
   <section class="history" id="history" hidden>
     <h2>Zuletzt bei Oma</h2>
@@ -1656,11 +1681,73 @@
   }
 
   // ---------------- Kleinkram ----------------
+  // Adventskalender: für jeden Tag vom 1. Dezember bis 6. Januar ein eigener Spruch
+  const DAILY_DEC = [
+    "Ab heute zählen Plätzchen offiziell als Mittagessen. 🍪",
+    "Oma-Regel Nr. 1: Wer nascht, spült ab. 🧽",
+    "Bei Oma gibt's nie „ein bisschen“ – es reicht immer für zwölf. 🍲",
+    "Barbaratag: Kirschzweig ins Wasser stellen – an Heiligabend blüht er. 🌸",
+    "Heute Abend Stiefel putzen! Der Nikolaus guckt auch unter die Sohle. 👢",
+    "Was im Stiefel fehlt, gleicht Oma beim Mittagessen locker wieder aus. 🍫",
+    "Wissenschaftlich bewiesen: Bei Oma schmeckt alles doppelt so gut. 🔬",
+    "Omas Lieblingsfrage: „Bist du auch satt?“ Egal, was du sagst – Nachschlag kommt. 🥄",
+    "Die Plätzchendose ist leer und keiner war's. Die Krümel am Pulli sehen das anders. 🕵️",
+    "Die Tupperdose zum Mitnehmen steht schon bereit. Sie steht immer bereit. 🥡",
+    "Omas Geheimzutat: Liebe. Und Butter. Vor allem Butter. 🧈",
+    "Halbzeit im Adventskalender – Zeit für ein Probestück Stollen. 🍞",
+    "Luciatag: In Schweden gibt's heute Safranbrötchen. Bei Oma gibt's was Besseres. 🕯️",
+    "Oma-Weisheit: Mit vollem Bauch streitet man nicht. 🤝",
+    "Opa fragt, ob's heute was mit Soße gibt. Opa fragt das jeden Tag. 👴",
+    "Noch kein Geschenk für Oma? Ein Gutschein für „Einmal Abwasch“ geht immer. 🎁",
+    "Zerbrochene Plätzchen haben keine Kalorien – die fallen beim Brechen raus. 🍪",
+    "Lieblingsessen nicht auf dem Rad? Einfach auf den Wunschessen-Joker hoffen! 🌟",
+    "Omas Küchen-Uhr: „Gleich fertig“ heißt noch 20 Minuten. ⏰",
+    "Der Kartoffelsalat für Heiligabend ist in Planung. Die Würstchen sind schon nervös. 🥔",
+    "Längste Nacht des Jahres – also extra viel Zeit für Plätzchen. 🌙",
+    "Opa: „Früher war mehr Lametta.“ Oma: „Früher war mehr Abwasch.“ ✨",
+    "Heute nur noch: Geschenke einpacken und das Ende vom Tesafilm finden. 🎀",
+    "Das größte Türchen von allen – frohe Bescherung! 🎁",
+    "Heute ist Hose mit Gummizug ausdrücklich erlaubt. 👖",
+    "Reste-Tag! Was gestern gut war, ist heute noch besser. 🍽️",
+    "Welcher Wochentag ist heute? Egal – Hauptsache, es gibt Mittagessen. 📅",
+    "Plätzchenreste gelten zwischen den Jahren als Frühstück. Das ist Gesetz. 🍪",
+    "Guter Vorsatz Nr. 1 fürs neue Jahr: öfter bei Oma essen. 📝",
+    "Morgen ist Silvester – heute schon mal die Raclette-Pfännchen suchen. 🧀",
+    "Omas Vorhersage fürs neue Jahr: Es wird gut. Und es wird gegessen. 🔮",
+  ];
+  const DAILY_JAN = [
+    "Neues Jahr, neues Glück – und das Glücksrad ist schon warmgelaufen. 🍀",
+    "Der Vorsatz „weniger essen“ hält genau bis zum nächsten Besuch bei Oma. 😇",
+    "Die Plätzchendose ist leer. Wir bitten um eine Schweigeminute. 🕊️",
+    "Der Weihnachtsbaum nadelt, die Stimmung nicht. 🎄",
+    "Morgen kommen die Heiligen Drei Könige. Ob die wohl auch Hunger haben? 🐫",
+    "Gold, Weihrauch und Myrrhe? Oma bringt lieber was Warmes auf den Tisch. 👑",
+  ];
+  function dailyOf(date) {
+    const m = date.getMonth(), d = date.getDate();
+    if (m === 11) {
+      const tag = d <= 24 ? `Türchen ${d}` : d === 25 ? "1. Weihnachtstag" : d === 26 ? "2. Weihnachtstag"
+        : d === 31 ? "Silvester" : "Zwischen den Jahren";
+      return { tag, text: DAILY_DEC[d - 1] };
+    }
+    if (m === 0 && d <= 6) return { tag: d === 1 ? "Neujahr" : d === 6 ? "Dreikönigstag" : "Neues Jahr", text: DAILY_JAN[d - 1] };
+    return null;
+  }
+  // Welcher Advent ist heute? (1–4 an den Adventssonntagen im Dezember vor Heiligabend, sonst 0)
+  function adventOf(date) {
+    const d = date.getDate();
+    if (date.getMonth() !== 11 || date.getDay() !== 0 || d >= 24) return 0;
+    const fourth = 24 - new Date(date.getFullYear(), 11, 24).getDay(); // 4. Advent = letzter Sonntag vor dem 25.12.
+    return 4 - (fourth - d) / 7;
+  }
+
   function setNote() {
     const now = new Date();
     const m = now.getMonth(), d = now.getDate();
+    const advent = adventOf(now);
     let txt = "";
-    if (m === 11 && d === 6) txt = "Heut ist Nikolaus! 🎅 Stiefel geputzt?";
+    if (m === 11 && d === 6) txt = advent ? `Nikolaus und ${advent}. Advent! 🎅 Stiefel geputzt?` : "Heut ist Nikolaus! 🎅 Stiefel geputzt?";
+    else if (advent) txt = `${advent}. Advent ${"🕯️".repeat(advent)} – noch ${24 - d}× schlafen!`;
     else if (m === 11 && d < 24) {
       const left = 24 - d;
       txt = left === 1 ? "Nur noch 1× schlafen bis Heiligabend! 🎁" : `Noch ${left}× schlafen bis Heiligabend 🎁`;
@@ -1671,6 +1758,10 @@
     else if (m === 0 && d <= 6) txt = "Frohes neues Jahr! 🍀";
     else txt = "Guten Appetit! 😋";
     $("note").textContent = txt;
+    const daily = dailyOf(now);
+    $("daily").hidden = !daily;
+    $("dailyTag").textContent = daily ? daily.tag : "";
+    $("dailyText").textContent = daily ? daily.text : "";
   }
 
   function setupShare() {
@@ -1678,7 +1769,7 @@
     $("sharePage").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   }
 
-  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, lunchKeyOf, loadDays, saveDays };
+  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, lunchKeyOf, loadDays, saveDays, dailyOf, adventOf };
 
   // ---------------- Start ----------------
   buildFrame();

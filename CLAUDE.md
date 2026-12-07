@@ -19,12 +19,12 @@ https://felixmk99.github.io/oma-heidis-kochstube/
 - Bei GitHub läuft `.github/workflows/tests-und-veroeffentlichen.yml`: alle Tests inkl. WebKit
   (Safari), und nur bei Erfolg wird die Seite veröffentlicht (Pages-Quelle „GitHub Actions“).
 - Jede Verhaltensänderung braucht passende Tests in `tests/*.spec.js`:
-  - `inhalt` – Gerichte/Joker-Listen, Rad-Aufbau, Vorschaubild, Firebase-Regeln
+  - `inhalt` – Gerichte/Joker-Listen, Rad-Aufbau, Vorschaubild, Firebase-Regeln, Adventskalender-Sprüche
   - `regeln` – Essenstage, 14-Uhr-Grenze, keine Wiederholung, fairer Zufall, Langzeit-Simulation
   - `rad` – Drehung, Löffel = Ergebnis, Spannung, keine Seitenverbreiterung, Ton (läuft auch auf
     kleinem iPhone und Computer)
   - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, alte Nachtisch-Einträge
-  - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche
+  - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche, Adventssonntage, Türchen
   - `sync` – zwei Handys, Funkloch, verweigerte Rechte, kaputte Daten, Uhr-Abweichung
   - `robust` – kaputter/voller/gesperrter Speicher, Neuladen beim Drehen
 - Tempo: Standardmäßig laufen die Tests mit „Bewegung reduzieren“ (kurze Drehung, kein Schnee/Konfetti).
@@ -40,6 +40,8 @@ https://felixmk99.github.io/oma-heidis-kochstube/
 ## Wichtige Stellen in `index.html`
 
 - `DISHES`, `JOKERS`, `JOKER_CHANCE`, `NO_REPEAT_DAYS`, `LUNCH_DAYS`, `CUTOFF_HOUR`, `SHARED_DB_URL`.
+- `DAILY_DEC` (31 Sprüche, 1.–31.12.) und `DAILY_JAN` (6 Sprüche, 1.–6.1.): Tagesspruch unterm Rad
+  („Türchen 7“ usw.). Jeder Spruch nur einmal, höchstens 90 Zeichen. `adventOf` erkennt die Adventssonntage.
 - Verlauf pro Essenstag `{ n, t, s, x, p? }` in `localStorage` (`omaHeidi.plan.v2`) und Firebase
   (`oma-heidi/days/JJJJ-MM-TT`). Zusammenführen: neuestes `t` gewinnt, `x` wird vereinigt.
   Alte Einträge können noch `d` vom entfernten Joker „Doppelt Nachtisch“ haben – wird ignoriert

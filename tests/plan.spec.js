@@ -183,29 +183,63 @@ test.describe("Verlauf (Chips unten)", () => {
 });
 
 test.describe("Sprüche unterm Rad (Datum)", () => {
+  // [Zeitpunkt, Spruch, Adventskalender-Schild (null = kein Tagesspruch)]
   const notes = [
-    [D(2026, 12, 6, 10), "Heut ist Nikolaus! 🎅 Stiefel geputzt?"],
-    [D(2026, 12, 7, 10), "Noch 17× schlafen bis Heiligabend 🎁"],
-    [D(2026, 12, 23, 10), "Nur noch 1× schlafen bis Heiligabend! 🎁"],
-    [D(2026, 12, 24, 10), "Heute ist Heiligabend! 🎄✨"],
-    [D(2026, 12, 25, 10), "Frohe Weihnachten! 🎄"],
-    [D(2026, 12, 26, 10), "Frohe Weihnachten! 🎄"],
-    [D(2026, 12, 29, 10), "Guten Rutsch – und guten Appetit! 🎆"],
-    [D(2027, 1, 3, 10), "Frohes neues Jahr! 🍀"],
-    [D(2027, 2, 10, 10), "Guten Appetit! 😋"],
-    [D(2027, 11, 30, 10), "Guten Appetit! 😋"],
+    [D(2026, 12, 6, 10), "Nikolaus und 2. Advent! 🎅 Stiefel geputzt?", "Türchen 6"],
+    [D(2027, 12, 6, 10), "Heut ist Nikolaus! 🎅 Stiefel geputzt?", "Türchen 6"],
+    [D(2026, 12, 7, 10), "Noch 17× schlafen bis Heiligabend 🎁", "Türchen 7"],
+    [D(2026, 12, 13, 10), "3. Advent 🕯️🕯️🕯️ – noch 11× schlafen!", "Türchen 13"],
+    [D(2026, 12, 23, 10), "Nur noch 1× schlafen bis Heiligabend! 🎁", "Türchen 23"],
+    [D(2026, 12, 24, 10), "Heute ist Heiligabend! 🎄✨", "Türchen 24"],
+    [D(2026, 12, 25, 10), "Frohe Weihnachten! 🎄", "1. Weihnachtstag"],
+    [D(2026, 12, 26, 10), "Frohe Weihnachten! 🎄", "2. Weihnachtstag"],
+    [D(2026, 12, 29, 10), "Guten Rutsch – und guten Appetit! 🎆", "Zwischen den Jahren"],
+    [D(2026, 12, 31, 10), "Guten Rutsch – und guten Appetit! 🎆", "Silvester"],
+    [D(2027, 1, 3, 10), "Frohes neues Jahr! 🍀", "Neues Jahr"],
+    [D(2027, 1, 7, 10), "Guten Appetit! 😋", null],
+    [D(2027, 2, 10, 10), "Guten Appetit! 😋", null],
+    [D(2027, 11, 30, 10), "Guten Appetit! 😋", null],
   ];
-  for (const [time, text] of notes) {
+  for (const [time, text, tag] of notes) {
     test(`${time.toLocaleDateString("de-DE")}: ${text}`, async ({ page, openAt }) => {
       await openAt(page, time);
       await expect(page.locator("#note")).toHaveText(text);
+      if (tag) {
+        await expect(page.locator("#daily")).toBeVisible();
+        await expect(page.locator("#dailyTag")).toHaveText(tag);
+        await expect(page.locator("#dailyText")).not.toBeEmpty();
+      } else {
+        await expect(page.locator("#daily")).toBeHidden();
+      }
     });
   }
 
-  test("Spruch wechselt um Mitternacht von allein", async ({ page, openAt }) => {
+  test("Heute (7.12.): Türchen 7 mit eigenem Spruch", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    await expect(page.locator("#daily")).toHaveText("Türchen 7Wissenschaftlich bewiesen: Bei Oma schmeckt alles doppelt so gut. 🔬");
+  });
+
+  test("Adventssonntage stimmen auch in anderen Jahren", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const advent = await page.evaluate(() => {
+      const a = (y, m, d) => window.__omaRad.adventOf(new Date(y, m - 1, d, 10));
+      return {
+        y2026: [a(2026, 12, 6), a(2026, 12, 13), a(2026, 12, 20), a(2026, 12, 7), a(2026, 11, 29)],
+        // 2028 ist Heiligabend selbst ein Sonntag → 3. Advent am 17.12., der 24. zählt als Heiligabend
+        y2028: [a(2028, 12, 3), a(2028, 12, 10), a(2028, 12, 17), a(2028, 12, 24), a(2028, 12, 31)],
+        // 2027 ist Heiligabend ein Freitag → 1. Advent im November, im Dezember nur 2.–4.
+        y2027: [a(2027, 12, 5), a(2027, 12, 12), a(2027, 12, 19), a(2027, 12, 26)],
+      };
+    });
+    expect(advent).toEqual({ y2026: [2, 3, 4, 0, 0], y2028: [1, 2, 3, 0, 0], y2027: [2, 3, 4, 0] });
+  });
+
+  test("Spruch und Türchen wechseln um Mitternacht von allein", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 23, 23, 59, 30));
     await expect(page.locator("#note")).toHaveText("Nur noch 1× schlafen bis Heiligabend! 🎁");
+    await expect(page.locator("#dailyTag")).toHaveText("Türchen 23");
     await page.clock.fastForward(61_000);
     await expect(page.locator("#note")).toHaveText("Heute ist Heiligabend! 🎄✨");
+    await expect(page.locator("#dailyTag")).toHaveText("Türchen 24");
   });
 });
