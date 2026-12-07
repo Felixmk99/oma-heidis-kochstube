@@ -197,6 +197,7 @@
     text-align: left;
     box-shadow: 0 0 0 2px var(--gold), 0 8px 18px rgba(0, 0, 0, .3);
   }
+  .plan { flex-wrap: wrap; }
   .plan-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .plan-day {
     font-size: 12px;
@@ -222,6 +223,40 @@
     cursor: pointer;
     touch-action: manipulation;
   }
+
+  /* weitere geplante Tage derselben Woche */
+  .plan-more {
+    flex-basis: 100%;
+    display: grid;
+    margin-top: 2px;
+    padding-top: 4px;
+    border-top: 1px dashed rgba(58, 36, 22, .25);
+  }
+  .plan-more-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .plan-more-day { flex: none; min-width: 74px; font-size: 12px; font-weight: 700; color: var(--green); }
+  .plan-more-dish {
+    flex: 1;
+    min-width: 0;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--red-dark);
+  }
+  .plan-more-edit { flex: none; font-size: 13px; opacity: .55; }
 
   /* ---------- Glücksrad ---------- */
   .wheel-area {
@@ -344,6 +379,82 @@
     box-shadow: 0 0 0 3px var(--gold), 0 2px 0 #5f100c, 0 6px 12px rgba(0, 0, 0, .4);
   }
   .spin-btn:disabled { opacity: .8; }
+
+  /* ---------- Umschalter: Ein Tag / Ganze Woche ---------- */
+  .mode {
+    margin-top: 20px;
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 246, 230, .1);
+    border: 1px solid rgba(255, 246, 230, .2);
+  }
+  .mode button {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 15px;
+    font: 700 14px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    color: var(--cream);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .2s, color .2s;
+  }
+  .mode button[aria-checked="true"] {
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+  }
+  .mode button:disabled { opacity: .6; cursor: default; }
+
+  /* ---------- Wochenplanung: Tage auswählen ---------- */
+  .week { margin-top: 12px; width: 100%; max-width: 360px; }
+  .week-head {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: rgba(255, 246, 230, .65);
+  }
+  .week-days {
+    margin: 8px auto 0;
+    display: grid;
+    gap: 8px;
+  }
+  .wday {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 9px 4px 8px;
+    border-radius: 14px;
+    border: 2px dashed rgba(255, 246, 230, .35);
+    background: rgba(255, 246, 230, .05);
+    color: var(--cream);
+    font: 600 13px/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .15s, background .2s;
+  }
+  .wday:active { transform: scale(.96); }
+  .wday:disabled { cursor: default; }
+  .wday-name { font-size: 12px; font-weight: 800; letter-spacing: .03em; }
+  .wday-icon { font-size: 25px; line-height: 1.15; }
+  .wday-state { max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wday.is-sel, .wday.is-redo { border: 2px solid var(--gold); background: rgba(242, 193, 78, .14); }
+  .wday.is-planned { border: 2px solid var(--gold); background: var(--paper); color: var(--ink); }
+  .wday.is-planned .wday-name { color: var(--green); }
+  .wday.is-planned .wday-state { font-weight: 700; color: var(--red-dark); }
+  .wday.is-off { opacity: .55; }
+  .wday.is-next { box-shadow: 0 0 0 3px rgba(242, 193, 78, .5); }
+  .wday.is-now .wday-icon { animation: wobble .5s ease-in-out infinite alternate; }
+  .wday.just-set .wday-icon { animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes wobble {
+    from { transform: rotate(-12deg); }
+    to { transform: rotate(12deg); }
+  }
+  .week-hint { margin-top: 8px; font-size: 13px; line-height: 1.35; color: rgba(255, 246, 230, .72); }
 
   .note {
     margin-top: 18px;
@@ -600,6 +711,39 @@
     color: var(--red-dark);
     border: 2px solid rgba(140, 28, 23, .35);
   }
+  .btn-ok { background: var(--green); color: #fff; box-shadow: 0 4px 0 #11573a; }
+  .btn-ok:active { transform: translateY(3px); box-shadow: 0 1px 0 #11573a; }
+  .btn-small { padding: 10px 12px; font-size: 15px; }
+
+  /* ---------- Karte: Der Wochenplan steht! ---------- */
+  #picker { z-index: 60; }               /* Auswahl liegt über der Wochenplan-Karte */
+  .week-card .card-body {
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .week-card .dish-name { margin-top: 6px; font-size: clamp(24px, 7.5vw, 30px); }
+  .week-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+  .week-row {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(58, 36, 22, .12);
+  }
+  .week-row-day { display: block; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--green); }
+  .week-row-dish {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.2;
+    color: var(--red-dark);
+  }
+  .week-row-quip { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; font-style: italic; color: #6b4a33; }
+  .week-row-fix { margin-top: 8px; }
+  .week-card .quip { margin-top: 14px; font-style: normal; font-weight: 600; }
 
   [hidden] { display: none !important; }
   .picker-card .card-body { padding-top: 22px; }
@@ -673,6 +817,7 @@
       <span class="plan-dish" id="planDish"></span>
     </div>
     <button class="plan-edit" id="planEdit" type="button">✏️ ändern</button>
+    <div class="plan-more" id="planMore" hidden></div>
   </div>
 
   <div class="wheel-area" id="wheelArea">
@@ -706,6 +851,17 @@
   </div>
 
   <button class="spin-btn" id="spinBtn" type="button">🎄 Rad drehen!</button>
+
+  <div class="mode" id="modeSwitch" role="radiogroup" aria-label="Wofür wird gedreht?">
+    <button type="button" role="radio" id="modeDay" aria-checked="true">🎯 Ein Tag</button>
+    <button type="button" role="radio" id="modeWeek" aria-checked="false">📅 Ganze Woche</button>
+  </div>
+  <section class="week" id="weekBoard" hidden>
+    <h2 class="week-head" id="weekHead">Nächste Woche bei Oma</h2>
+    <div class="week-days" id="weekDays"></div>
+    <p class="week-hint" id="weekHint"></p>
+  </section>
+
   <p class="note" id="note"></p>
   <p class="daily" id="daily" hidden><span class="daily-tag" id="dailyTag"></span><span id="dailyText"></span></p>
 
@@ -744,7 +900,28 @@
           <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.9 1.2 1.3-3.7-.3-.4c-1.2-1.7-1.8-3.6-1.8-5.6C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.3 16 26.3zm6-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
           Per WhatsApp schicken
         </a>
+        <button class="btn btn-ok" id="okBtn" type="button" hidden>✅ Eintragen</button>
         <button class="btn btn-again" id="againBtn" type="button">🎲 Nochmal drehen (pssst…)</button>
+        <button class="btn btn-again btn-small" id="fixBtn" type="button" hidden>✏️ Gericht gleich eintragen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="weekDone" aria-hidden="true">
+  <div class="card week-card" role="dialog" aria-modal="true" aria-labelledby="weekTitle">
+    <button class="close" id="weekClose" type="button" aria-label="Schließen">✕</button>
+    <div class="card-body">
+      <p class="verdict">📋 Der Wochenplan steht!</p>
+      <h2 class="dish-name" id="weekTitle" tabindex="-1">Nächste Woche bei Oma</h2>
+      <ul class="week-list" id="weekList"></ul>
+      <p class="quip" id="weekQuip"></p>
+      <div class="actions">
+        <a class="btn btn-wa" id="weekWa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.9 1.2 1.3-3.7-.3-.4c-1.2-1.7-1.8-3.6-1.8-5.6C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.3 16 26.3zm6-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+          Wochenplan per WhatsApp
+        </a>
+        <button class="btn btn-again" id="weekOk" type="button">👍 Passt so!</button>
       </div>
     </div>
   </div>
@@ -1037,6 +1214,14 @@
     return keyDate(k).toLocaleDateString("de-DE", { weekday: "long" });
   }
   const findItem = (name) => ITEMS.find((x) => x.name === name);
+  // Was steht an einem Tag? (für Plan oben, Wochen-Tage und Wochenplan-Karte)
+  function dishOf(rec) {
+    if (!rec) return null;
+    if (rec.n === "") return { e: "🚫", name: "Kein Oma-Essen", short: "kein Essen", none: true };
+    const it = findItem(rec.n);
+    if (!it) return { e: "❔", name: rec.n, short: rec.n, unknown: true };   // z. B. umbenanntes Gericht
+    return { e: it.e, name: it.name, short: it.short || it.name, q: it.q, joker: it.joker || null };
+  }
 
   // Daten (auch aus dem Internet) nur in sauberer Form übernehmen
   function cleanRec(r) {
@@ -1087,19 +1272,43 @@
   // auch wenn die Uhr auf Omas Handy ein paar Minuten vorgeht.
   const newStamp = (r) => Math.max(Date.now(), (r && r.t || 0) + 1);
 
-  // Oben: Was gibt's am nächsten Essenstag?
+  // Oben: Was gibt's an den nächsten Essenstagen? (ab dem nächsten Essenstag bis Mittwoch)
   function renderPlan() {
     const now = Date.now();
-    const k = lunchKeyOf(now);
-    const rec = loadDays()[k];
-    const item = rec && findItem(rec.n);
-    const none = !!rec && rec.n === "";     // von Hand auf „Kein Oma-Essen“ gesetzt
-    $("plan").hidden = !item && !none;
+    const days = loadDays();
+    // umbenannte/unbekannte Gerichte werden übersprungen
+    const list = weekDaysOf(now).filter((k) => days[k] && !dishOf(days[k]).unknown);
+    $("plan").hidden = !list.length;
     $("sub").hidden = !$("plan").hidden;
-    if ($("plan").hidden) return;
+    if (!list.length) return;
+    const [k, ...rest] = list;
+    const d = dishOf(days[k]);
     $("planDay").textContent = `📅 ${dayLabel(k, now)} gibt's:`;
-    $("planDish").textContent = none ? "🚫 Kein Oma-Essen" : `${item.e} ${item.name}`;
+    $("planDish").textContent = d.none ? "🚫 Kein Oma-Essen" : `${d.e} ${d.name}`;
     $("planEdit").dataset.day = k;
+    // weitere schon geplante Tage derselben Woche (z. B. aus der Wochenplanung)
+    const more = $("planMore");
+    more.innerHTML = "";
+    for (const r of rest) {
+      const dr = dishOf(days[r]);
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "plan-more-row";
+      row.dataset.day = r;
+      const day = document.createElement("span");
+      day.className = "plan-more-day";
+      day.textContent = dayLabel(r, now);
+      const dish = document.createElement("span");
+      dish.className = "plan-more-dish";
+      dish.textContent = `${dr.e} ${dr.name}`;
+      const edit = document.createElement("span");
+      edit.className = "plan-more-edit";
+      edit.textContent = "✏️";
+      edit.setAttribute("aria-hidden", "true");
+      row.append(day, dish, edit);
+      more.appendChild(row);
+    }
+    more.hidden = !rest.length;
   }
 
   // Unten: die letzten Essenstage (antippen = ändern)
@@ -1132,6 +1341,8 @@
   function renderAll() {
     renderPlan();
     renderHistory();
+    renderWeek();
+    if (weekDoneEl.classList.contains("show")) renderWeekDone();
   }
 
   // ---------------- Von Hand ändern ----------------
@@ -1141,7 +1352,7 @@
   function openPicker(k) {
     pickerDay = k;
     const now = Date.now();
-    const isPlan = k === lunchKeyOf(now);
+    const isPlan = k >= lunchKeyOf(now);     // kommender Tag (auch aus der Wochenplanung)
     $("pickerTitle").textContent = isPlan
       ? `Was gibt's ${dayLabel(k, now) === "Heute" ? "heute" : dayLabel(k, now) === "Morgen" ? "morgen" : "am " + dayLabel(k, now)}?`
       : `Was gab's am ${shortDate(k)}?`;
@@ -1165,6 +1376,228 @@
     if (!picker.classList.contains("show")) return;
     picker.classList.remove("show");
     picker.setAttribute("aria-hidden", "true");
+    maybeWeekDone();                          // z. B. Joker-Gericht am letzten Tag eingetragen
+  }
+
+  // ---------------- Ganze Woche planen ----------------
+  // Im Wochen-Modus wählt man die Tage (Mo/Di/Mi) und dreht für jeden Tag einzeln.
+  // Leere Tage werden gedreht, schon geplante bleiben – außer man tippt sie an (= neu drehen).
+  const MODE_KEY = "omaHeidi.mode.v1";
+  let weekMode = false;
+  try { weekMode = localStorage.getItem(MODE_KEY) === "week"; } catch (e) {}
+  const weekSkip = new Set();   // leere Tage, die diesmal nicht gedreht werden
+  const weekRedo = new Set();   // geplante Tage, die neu gedreht werden sollen
+  let weekSpun = false;         // in dieser Runde wurde gedreht → am Ende „Der Wochenplan steht!“
+  let justSet = null;           // gerade eingetragener Tag (kleine Animation)
+  const weekDoneEl = $("weekDone");
+
+  const WEEKDAY_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const dayShort = (k) => `${WEEKDAY_SHORT[keyDate(k).getDay()]} ${keyDate(k).getDate()}.${keyDate(k).getMonth() + 1}.`;
+  const weekdayName = (k) => keyDate(k).toLocaleDateString("de-DE", { weekday: "long" });
+  const mondayOf = (k) => addDays(k, -((keyDate(k).getDay() + 6) % 7));
+  const weekWord = (k) => (mondayOf(k) === mondayOf(dayKeyOf(Date.now())) ? "Diese Woche" : "Nächste Woche");
+
+  // Welche Tage kann man gerade planen? Ab dem nächsten Essenstag bis zum Mittwoch derselben Woche
+  // (Do bis Mo 14 Uhr: Mo, Di, Mi – danach nur noch die restlichen Tage der Woche).
+  function weekDaysOf(now = Date.now()) {
+    const out = [lunchKeyOf(now)];
+    for (let k = addDays(out[0], 1); isLunchKey(k); k = addDays(k, 1)) out.push(k);
+    return out;
+  }
+  // Alle Essenstage der Woche, zu der Tag k gehört (Mo–Mi)
+  function lunchBlockOf(k) {
+    let first = k;
+    while (isLunchKey(addDays(first, -1))) first = addDays(first, -1);
+    const out = [];
+    for (let d = first; isLunchKey(d); d = addDays(d, 1)) out.push(d);
+    return out;
+  }
+
+  const isSelected = (k, days) => (days[k] ? weekRedo.has(k) : !weekSkip.has(k));
+  function nextWeekDay(now = Date.now()) {
+    const days = loadDays();
+    return weekDaysOf(now).find((k) => isSelected(k, days)) || null;
+  }
+  // Für welchen Essenstag dreht der große Knopf gerade?
+  function spinTarget(now = Date.now()) {
+    return (weekMode && nextWeekDay(now)) || lunchKeyOf(now);
+  }
+
+  function setMode(week) {
+    if (spinning || weekMode === week) return;
+    weekMode = week;
+    try { localStorage.setItem(MODE_KEY, week ? "week" : "day"); } catch (e) {}
+    weekSkip.clear();
+    weekRedo.clear();
+    weekSpun = false;
+    renderWeek();
+  }
+
+  // Tag antippen: leerer Tag → weglassen/doch drehen, geplanter Tag → neu drehen/behalten
+  function toggleWeekDay(k) {
+    if (spinning) return;
+    const set = loadDays()[k] ? weekRedo : weekSkip;
+    if (set.has(k)) set.delete(k); else set.add(k);
+    renderWeek();
+  }
+
+  function updateSpinBtn() {
+    if (spinning) return;
+    let txt = "🎄 Rad drehen!";
+    let off = false;
+    if (weekMode) {
+      const days = loadDays();
+      const list = weekDaysOf();
+      const k = list.find((d) => isSelected(d, days));
+      if (k) txt = `🎄 ${weekdayName(k)} ${days[k] ? "neu drehen" : "drehen"}!`;
+      else if (list.some((d) => days[d])) txt = "📋 Wochenplan ansehen";
+      else { txt = "👆 Erst einen Tag wählen"; off = true; }
+    }
+    spinBtn.textContent = txt;
+    spinBtn.disabled = off;
+  }
+
+  function renderWeek() {
+    $("modeDay").setAttribute("aria-checked", String(!weekMode));
+    $("modeWeek").setAttribute("aria-checked", String(weekMode));
+    $("modeDay").disabled = $("modeWeek").disabled = spinning;
+    $("weekBoard").hidden = !weekMode;
+    if (weekMode) {
+      const days = loadDays();
+      const list = weekDaysOf();
+      const next = list.find((k) => isSelected(k, days));
+      $("weekHead").textContent = `${weekWord(list[0])} bei Oma`;
+      const box = $("weekDays");
+      box.style.gridTemplateColumns = `repeat(${list.length}, minmax(0, 1fr))`;
+      box.style.maxWidth = `${list.length * 120}px`;
+      box.innerHTML = "";
+      for (const k of list) {
+        const sel = isSelected(k, days);
+        const d = dishOf(days[k]);
+        let icon, state, cls;
+        if (d && sel) { icon = "🔄"; state = "neu drehen"; cls = "is-redo"; }
+        else if (d) { icon = d.e; state = d.joker ? "Joker – offen" : d.short; cls = "is-planned"; }
+        else if (sel) { icon = "🎲"; state = "wird gedreht"; cls = "is-sel"; }
+        else { icon = "💤"; state = "frei"; cls = "is-off"; }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `wday ${cls}` + (k === next ? " is-next" : "") + (k === spinningDay ? " is-now" : "") + (k === justSet ? " just-set" : "");
+        b.dataset.day = k;
+        b.disabled = spinning;
+        b.setAttribute("aria-pressed", String(sel));
+        b.setAttribute("aria-label", `${weekdayName(k)}: ${d && !sel ? d.name : state}`);
+        [["wday-name", dayShort(k)], ["wday-icon", icon], ["wday-state", state]].forEach(([c, t]) => {
+          const sp = document.createElement("span");
+          sp.className = c;
+          sp.textContent = t;
+          b.appendChild(sp);
+        });
+        box.appendChild(b);
+      }
+      justSet = null;
+      const planned = list.filter((k) => days[k]).length;
+      $("weekHint").textContent =
+        next && !planned ? "Tag antippen = weglassen. Dann wird für jeden Tag einzeln gedreht!"
+        : next ? "Geplante Tage bleiben. Antippen = neu drehen."
+        : planned === list.length ? "Alles geplant! ✅ Antippen = neu drehen."
+        : planned ? "Fertig! ✅ Antippen = Tag dazunehmen oder neu drehen."
+        : "Kein Tag ausgewählt – tipp an, wofür gedreht wird.";
+    }
+    updateSpinBtn();
+  }
+
+  // Großer Knopf und „DREH!“ in der Mitte
+  function spinMain() {
+    if (spinning) return;
+    if (!weekMode) return spin(lunchKeyOf(Date.now()));
+    const k = nextWeekDay();
+    if (k) return spin(k);
+    if (weekDaysOf().some((d) => loadDays()[d])) showWeekDone(false);
+  }
+
+  // ---------------- Karte: Der Wochenplan steht! ----------------
+  const WEEK_QUIPS = [
+    "Einkaufszettel schreiben, Oma – das Rad hat gesprochen! 📝",
+    "Null Diskussionen – so geht Planung! 😎",
+    "Der Kühlschrank zittert schon. 🧊",
+    "Damit ist die wichtigste Frage der Woche geklärt. 🙌",
+    "Oma, wir kommen hungrig! 🍴",
+    "Wer jetzt noch meckert, schält die Kartoffeln. 🥔",
+    "Planung ist alles – vor allem beim Essen. 📅",
+    "Der Einkaufswagen freut sich schon. 🛒",
+  ];
+  const JOKER_OPEN = {
+    oma: "Noch offen – Oma verrät es, wenn sie mag. Dann hier eintragen. 🤫",
+    wish: "Noch offen – wer sich was wünscht, trägt's hier ein! ✍️",
+    opa: "Noch offen – Opa, sag an, was du willst! 👴",
+  };
+
+  function renderWeekDone() {
+    const days = loadDays();
+    const list = weekDaysOf().filter((k) => days[k]);
+    const ul = $("weekList");
+    ul.innerHTML = "";
+    const lines = [];
+    for (const k of list) {
+      const d = dishOf(days[k]);
+      const li = document.createElement("li");
+      li.className = "week-row";
+      li.dataset.day = k;
+      const add = (cls, txt) => {
+        const sp = document.createElement("span");
+        sp.className = cls;
+        sp.textContent = txt;
+        li.appendChild(sp);
+      };
+      add("week-row-day", `${weekdayName(k)}, ${keyDate(k).getDate()}.${keyDate(k).getMonth() + 1}.`);
+      add("week-row-dish", `${d.e} ${d.name}`);
+      if (d.joker) add("week-row-quip", JOKER_OPEN[d.joker] || "Noch offen – hier eintragen, sobald es feststeht.");
+      else if (d.none) add("week-row-quip", "Oma hat frei. Reste-Tag! 😉");
+      else if (d.q) add("week-row-quip", `„${d.q}“`);
+      if (d.joker) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-again btn-small week-row-fix";
+        b.dataset.day = k;
+        b.textContent = "✏️ Gericht eintragen";
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+      lines.push(`📅 ${dayShort(k)}: ${d.e} *${d.name}*${d.joker ? " (Joker 🃏 – noch offen)" : ""}`);
+    }
+    const quip = list.length ? WEEK_QUIPS[dayNum(list[0]) % WEEK_QUIPS.length] : "";
+    $("weekTitle").textContent = list.length ? `${weekWord(list[0])} bei Oma` : "Noch nichts geplant";
+    $("weekQuip").textContent = quip;
+    const msg =
+      `🎄 Oma Heidis Weihnachts-Kochstube – der Wochenplan steht!\n\n` +
+      lines.join("\n") + `\n\n${quip}\n\n` +
+      `Selber drehen 👉 ${PAGE_URL}`;
+    $("weekWa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("weekWa").hidden = !list.length;
+  }
+
+  function showWeekDone(celebrate) {
+    renderWeekDone();
+    weekDoneEl.querySelector(".card-body").scrollTop = 0;
+    weekDoneEl.setAttribute("aria-hidden", "false");
+    weekDoneEl.classList.add("show");
+    setTimeout(() => $("weekTitle").focus({ preventScroll: true }), 300);
+    if (celebrate) { jingle(); confetti(); }
+  }
+
+  function closeWeekDone() {
+    if (!weekDoneEl.classList.contains("show")) return;
+    weekDoneEl.classList.remove("show");
+    weekDoneEl.setAttribute("aria-hidden", "true");
+    spinBtn.focus({ preventScroll: true });
+  }
+
+  // Alle gewählten Tage gedreht und eingetragen? Dann die Wochenplan-Karte zeigen.
+  function maybeWeekDone() {
+    if (!weekMode || !weekSpun || spinning || nextWeekDay()) return;
+    if (overlay.classList.contains("show") || picker.classList.contains("show")) return;
+    weekSpun = false;
+    showWeekDone(true);
   }
 
   function setDayManually(k, name) {
@@ -1176,6 +1609,8 @@
     r.p = 1;
     days[k] = r;
     saveDays(days);
+    weekRedo.delete(k);                       // von Hand entschieden – nicht mehr neu drehen
+    if (weekMode) justSet = k;
     closePicker();
     renderAll();
     pushPending();
@@ -1191,17 +1626,19 @@
     return Math.random();
   }
 
-  // Wählt das nächste Feld:
-  //  • nichts, was heute schon dran war oder an den letzten 2 Essenstagen
+  // Wählt das Feld für den Essenstag forDay:
+  //  • nichts, was für diesen Tag schon dran war, an den 2 Essenstagen davor
+  //    oder an einem anderen Tag derselben Woche (z. B. schon geplantes Di/Mi)
   //  • Gerichte, die es lange nicht gab, haben deutlich bessere Chancen
   //  • jedes Joker-Feld hat eine feste kleine Chance
-  function pickIndex(now = Date.now()) {
+  function pickIndex(now = Date.now(), forDay = spinTarget(now)) {
     const days = loadDays();
-    const today = lunchKeyOf(now);            // der Essenstag, für den gedreht wird
+    const today = forDay;                     // der Essenstag, für den gedreht wird
     const todayNum = dayNum(today);
     const blocked = new Set((days[today] && days[today].x) || []);
     Object.keys(days).filter((k) => isLunchKey(k) && k < today && days[k].n).sort().slice(-NO_REPEAT_DAYS)
       .forEach((k) => blocked.add(days[k].n));
+    lunchBlockOf(today).forEach((k) => { if (k !== today && days[k] && days[k].n) blocked.add(days[k].n); });
 
     const lastEaten = {};
     Object.keys(days).filter((k) => isLunchKey(k) && k < today).sort()
@@ -1446,21 +1883,24 @@
   const spinBtn = $("spinBtn");
   let rotation = 0;
   let spinning = false;
+  let spinningDay = null;       // für welchen Tag gerade gedreht wird
+  let cardDay = null;           // für welchen Tag die Ergebnis-Karte gilt
 
   const easeOut = (t) => 1 - Math.pow(1 - t, 4);
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function spin() {
+  function spin(forDay = spinTarget()) {
     if (spinning) return;
     ensureAudio();
     closeResult(true);
     spinning = true;
+    spinningDay = forDay;
     wheelArea.classList.add("spinning");
     spinBtn.disabled = true;
-    spinBtn.textContent = "🎅 Dreht sich…";
+    spinBtn.textContent = weekMode ? `🎅 ${weekdayName(forDay)} dreht sich…` : "🎅 Dreht sich…";
+    renderWeek();
 
-    const forDay = lunchKeyOf(Date.now());
-    const idx = pickIndex();
+    const idx = pickIndex(Date.now(), forDay);
 
     // Feld idx steht unter dem Löffel, solange die Drehung zwischen
     // -(idx+1)·SEG und -idx·SEG liegt. "entry" ist die Kante, an der es ankommt.
@@ -1520,11 +1960,12 @@
 
   function finish(idx, forDay) {
     spinning = false;
+    spinningDay = null;
     wheelArea.classList.remove("spinning");
-    spinBtn.disabled = false;
-    spinBtn.textContent = "🎄 Rad drehen!";
+    weekRedo.delete(forDay);
+    if (weekMode) weekSpun = true;
     const item = ITEMS[idx];
-    const rec = recordResult(item, forDay);
+    const rec = recordResult(item, forDay);   // zeichnet auch Knopf und Wochen-Tage neu
     showResult(item, rec, forDay);
   }
 
@@ -1557,6 +1998,16 @@
       `Selber drehen 👉 ${PAGE_URL}`;
     $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(msg);
 
+    // Wochenplanung: „Eintragen“ statt Teilen (geteilt wird am Ende der ganze Wochenplan)
+    cardDay = forDay;
+    $("waBtn").hidden = weekMode;
+    $("okBtn").hidden = !weekMode;
+    if (weekMode) {
+      const nxt = nextWeekDay();
+      $("okBtn").textContent = nxt ? `✅ Eintragen, weiter mit ${weekdayName(nxt)}` : "✅ Eintragen – fertig!";
+    }
+    $("fixBtn").hidden = !item.joker;          // Joker: richtiges Gericht gleich eintragen
+
     overlay.setAttribute("aria-hidden", "false");
     overlay.classList.add("show");
     setTimeout(() => $("dishName").focus({ preventScroll: true }), 300);
@@ -1568,7 +2019,10 @@
     if (!overlay.classList.contains("show")) return;
     overlay.classList.remove("show");
     overlay.setAttribute("aria-hidden", "true");
-    if (!silent) spinBtn.focus({ preventScroll: true });
+    if (silent) return;
+    if (weekMode && cardDay) { justSet = cardDay; renderWeek(); }
+    spinBtn.focus({ preventScroll: true });
+    maybeWeekDone();
   }
 
   // ---------------- Konfetti ----------------
@@ -1769,7 +2223,7 @@
     $("sharePage").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   }
 
-  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, lunchKeyOf, loadDays, saveDays, dailyOf, adventOf };
+  window.__omaRad = { ITEMS, pickIndex, dayKeyOf, lunchKeyOf, weekDaysOf, loadDays, saveDays, dailyOf, adventOf };
 
   // ---------------- Start ----------------
   buildFrame();
@@ -1792,13 +2246,38 @@
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLabels);
 
-  spinBtn.addEventListener("click", () => spin());
-  $("hub").addEventListener("click", () => spin());
-  $("againBtn").addEventListener("click", () => spin());
+  spinBtn.addEventListener("click", spinMain);
+  $("hub").addEventListener("click", spinMain);
+  // Nochmal drehen: in der Wochenplanung für denselben Tag, sonst für den nächsten Essenstag
+  $("againBtn").addEventListener("click", () => spin(weekMode && cardDay ? cardDay : lunchKeyOf(Date.now())));
+  $("okBtn").addEventListener("click", () => closeResult());
+  $("fixBtn").addEventListener("click", () => { const k = cardDay; closeResult(true); openPicker(k); });
   $("closeBtn").addEventListener("click", () => closeResult());
   overlay.addEventListener("click", (e) => { if (e.target === overlay) closeResult(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeResult(); closePicker(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (picker.classList.contains("show")) closePicker();
+    else if (weekDoneEl.classList.contains("show")) closeWeekDone();
+    else closeResult();
+  });
+  $("modeDay").addEventListener("click", () => setMode(false));
+  $("modeWeek").addEventListener("click", () => setMode(true));
+  $("weekDays").addEventListener("click", (e) => {
+    const b = e.target.closest(".wday");
+    if (b && b.dataset.day) toggleWeekDay(b.dataset.day);
+  });
+  $("weekClose").addEventListener("click", closeWeekDone);
+  $("weekOk").addEventListener("click", closeWeekDone);
+  weekDoneEl.addEventListener("click", (e) => { if (e.target === weekDoneEl) closeWeekDone(); });
+  $("weekList").addEventListener("click", (e) => {
+    const b = e.target.closest(".week-row-fix");
+    if (b) openPicker(b.dataset.day);
+  });
   $("planEdit").addEventListener("click", () => openPicker($("planEdit").dataset.day));
+  $("planMore").addEventListener("click", (e) => {
+    const r = e.target.closest(".plan-more-row");
+    if (r) openPicker(r.dataset.day);
+  });
   $("chips").addEventListener("click", (e) => {
     const c = e.target.closest(".chip");
     if (c && c.dataset.day) openPicker(c.dataset.day);

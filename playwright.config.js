@@ -36,6 +36,6 @@ module.exports = defineConfig({
     { name: "desktop-chromium", testMatch: /rad\.spec/, grep: /@bildschirm/, use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
     // Safari-Technik: alles, was im Browser anders aussehen oder sich anders verhalten kann.
     // Reine Rechenlogik (regeln, sync, robust) läuft überall gleich und wird nur in Chromium geprüft.
-    ...(withWebkit ? [{ name: "iphone-webkit", testMatch: /(inhalt|rad|ergebnis|plan)\.spec/, use: { ...devices["iPhone 13"] } }] : []),
+    ...(withWebkit ? [{ name: "iphone-webkit", testMatch: /(inhalt|rad|ergebnis|plan|woche)\.spec/, use: { ...devices["iPhone 13"] } }] : []),
   ],
 });

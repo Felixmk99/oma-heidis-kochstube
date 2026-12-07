@@ -218,6 +218,9 @@ async function readResult(page) {
       wa: decodeURIComponent(($("waBtn").getAttribute("href") || "").replace("https://wa.me/?text=", "")),
       waHidden: $("waBtn").hidden,
       againHidden: $("againBtn").hidden,
+      okHidden: $("okBtn").hidden,        // „Eintragen“ (nur Wochenplanung)
+      okText: $("okBtn").textContent,
+      fixHidden: $("fixBtn").hidden,      // „Gericht gleich eintragen“ (nur Joker)
     };
   });
 }
@@ -229,25 +232,26 @@ async function spin(page, { via = "spinBtn", queue } = {}) {
   return waitForResult(page);
 }
 
-// Findet eine Zufallszahl, bei der pickIndex genau dieses Feld wählt
-async function randomFor(page, name) {
-  return page.evaluate((name) => {
+// Findet eine Zufallszahl, bei der pickIndex genau dieses Feld wählt.
+// `day` = Essenstag, für den gedreht wird (ohne: der Tag, für den der große Knopf gerade dreht)
+async function randomFor(page, name, day) {
+  return page.evaluate(([name, day]) => {
     const { ITEMS, pickIndex } = window.__omaRad;
     const want = ITEMS.findIndex((x) => x.name === name);
     for (let i = 0; i < 4000; i++) {
       const r = (i + 0.5) / 4000;
       window.__clearQueue();
       window.__queue([r]);
-      if (pickIndex() === want) { window.__clearQueue(); return r; }
+      if (pickIndex(undefined, day || undefined) === want) { window.__clearQueue(); return r; }
     }
     window.__clearQueue();
     return null;
-  }, name);
+  }, [name, day || null]);
 }
 
-// Dreht so, dass garantiert `name` herauskommt
+// Dreht so, dass garantiert `name` herauskommt (opts.day bei „Nochmal drehen“ in der Wochenplanung)
 async function spinTo(page, name, opts = {}) {
-  const r = await randomFor(page, name);
+  const r = await randomFor(page, name, opts.day);
   expect(r, `"${name}" ist gerade nicht auslosbar`).not.toBeNull();
   return spin(page, { ...opts, queue: [r, ...(opts.after || [])] });
 }

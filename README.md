@@ -13,12 +13,20 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
   Oben steht groß „📅 Morgen gibt's: …“. War es doch was anderes: **✏️ ändern** antippen
   oder unten im Verlauf einen Tag antippen und das richtige Gericht wählen
   (oder „🚫 Kein Oma-Essen“, falls es ausfiel – lässt sich jederzeit zurückändern).
-- **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war (oder für diesen Tag schon gedreht wurde), kommt nicht
+- **Ganze Woche planen:** Unter dem Dreh-Knopf auf **„📅 Ganze Woche“** umschalten (jedes Handy merkt sich das).
+  Dann Mo/Di/Mi antippen, die gedreht werden sollen, und für jeden Tag einzeln drehen
+  („🎄 Montag drehen!“ → Ergebnis mit zweiter Chance → **✅ Eintragen** → „🎄 Dienstag drehen!“ …).
+  Am Ende kommt **„📋 Der Wochenplan steht!“** zum Verschicken per WhatsApp – ideal zum Einkaufen.
+  Schon geplante Tage bleiben; antippen = neu drehen. Bei einem Joker lässt sich das Gericht gleich
+  oder später eintragen. Geplant wird ab dem nächsten Essenstag bis Mittwoch (ab Mi 14 Uhr die nächste Woche).
+- **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war, für diesen Tag schon gedreht wurde
+  oder in derselben Woche schon geplant ist, kommt nicht
 - **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
   (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
 - **Joker-Felder** (golden, je ca. 3 %): 👵 Oma entscheidet · 🌟 Wunschessen · 👴 Opa wünscht sich was
 - **Spannung:** Meistens bleibt das Rad erst knapp vor dem Ziel stehen, wackelt … und rutscht dann doch noch ein Feld weiter
-- **Gemeinsamer Verlauf** für Oma und Enkel (optional, siehe unten)
+- **Gemeinsamer Verlauf** für Oma und Enkel (optional, siehe unten) – inklusive Wochenplan
+- **Adventskalender:** Unter dem Countdown jeden Tag vom 1.12. bis 6.1. ein eigener Spruch
 - Ergebnis per **WhatsApp** verschicken, fürs **iPhone** gemacht, Schnee, Lichterkette, Konfetti und „Jingle Bells“
 
 ## Gerichte ändern
@@ -53,7 +61,7 @@ Gespeichert werden nur Datum, Gericht und Anzahl der Drehungen.
 ## Automatische Tests
 
 Im Ordner `tests/` stehen über 100 automatische Prüfungen (mit [Playwright](https://playwright.dev)),
-die die Seite wie ein echtes Handy bedienen: drehen, Joker, Plan und 14-Uhr-Grenze,
+die die Seite wie ein echtes Handy bedienen: drehen, Joker, Plan und 14-Uhr-Grenze, Wochenplanung,
 keine Wiederholung, fairer Zufall (Simulation über 600 Essenstage), zwei Handys mit gemeinsamem
 Verlauf, Funkloch, kaputte Daten, Ton, Querformat, kleines iPhone, Computer …
 Die Firebase-Datenbank wird dabei nachgebaut und prüft jeden Schreibversuch nach denselben Regeln

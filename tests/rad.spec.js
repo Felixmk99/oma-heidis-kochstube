@@ -34,6 +34,25 @@ test.describe("Aussehen", () => {
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
   });
 
+  test("Wochenplanung passt auf den Bildschirm – auch der längste Knopf", SCREEN, async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 12, 10));
+    const planned = (n) => ({ n, t: 1, s: 1, x: [n] });
+    await page.evaluate((d) => window.__omaRad.saveDays(d),
+      { "2026-12-14": planned("Fleisch-Sahne-Ofen"), "2026-12-15": planned("Knödel mit Pilzen"), "2026-12-16": planned("Wunschessen") });
+    await page.locator("#modeWeek").click();
+    await page.locator('.wday[data-day="2026-12-16"]').click();
+    await expect(page.locator("#spinBtn")).toHaveText("🎄 Mittwoch neu drehen!");
+    const vw = await page.evaluate(() => document.documentElement.clientWidth);
+    const btn = await page.locator("#spinBtn").boundingBox();
+    expect(btn.height, "Knopftext in einer Zeile").toBeLessThan(70);
+    for (const sel of ["#modeSwitch", "#weekDays .wday >> nth=0", "#weekDays .wday >> nth=2"]) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box.x, `${sel} links`).toBeGreaterThanOrEqual(-1);
+      expect(box.x + box.width, `${sel} rechts`).toBeLessThanOrEqual(vw + 1);
+    }
+    expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
+  });
+
   test("Lichterkette und Schnee füllen die Breite", SCREEN, async ({ page, openAt }) => {
     await openAt(page, MONDAY);
     const r = await page.evaluate(() => ({

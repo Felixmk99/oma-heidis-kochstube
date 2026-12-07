@@ -38,6 +38,23 @@ test.describe("Essenstage (Mo/Di/Mi, Grenze 14 Uhr)", () => {
       expect.soft(got, label).toBe(want);
     }
   });
+
+  test("Tabelle: Welche Tage plant „Ganze Woche“?", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 7, 10));
+    const week = (...d) => d.map((x) => `2026-12-${x}`);
+    const cases = [
+      ["Samstag → Mo, Di, Mi", D(2026, 12, 12, 10), week(14, 15, 16)],
+      ["Montag 13:59 → Mo, Di, Mi", D(2026, 12, 14, 13, 59), week(14, 15, 16)],
+      ["Montag 14:00 → nur noch Di, Mi", D(2026, 12, 14, 14, 0), week(15, 16)],
+      ["Mittwoch 10:00 → nur noch Mi", D(2026, 12, 16, 10), week(16)],
+      ["Mittwoch 14:00 → nächste Woche", D(2026, 12, 16, 14, 0), week(21, 22, 23)],
+      ["Silvester → erste Woche im neuen Jahr", D(2026, 12, 31, 12), ["2027-01-04", "2027-01-05", "2027-01-06"]],
+    ];
+    for (const [label, time, want] of cases) {
+      const got = await page.evaluate((t) => window.__omaRad.weekDaysOf(t), time.getTime());
+      expect.soft(got, label).toEqual(want);
+    }
+  });
 });
 
 test.describe("Keine Wiederholung", () => {
@@ -55,6 +72,42 @@ test.describe("Keine Wiederholung", () => {
     await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 3, x: ["Schnitzel", "Lasagne", "Suppe"] } });
     const c = await countPicks(page, 3000);
     for (const n of ["Schnitzel", "Lasagne", "Suppe"]) expect(c[n] || 0, n).toBe(0);
+  });
+
+  test("Wochenplanung: in einer Woche nichts doppelt – auch beim Neu-Drehen einzelner Tage", async ({ page, openAt }) => {
+    await openAt(page, D(2027, 1, 2, 10));
+    const res = await page.evaluate(() => {
+      window.__seed(77);
+      const { ITEMS, pickIndex, weekDaysOf, lunchKeyOf, saveDays } = window.__omaRad;
+      const days = {};
+      const problems = [];
+      // für Tag k drehen (wie die Seite: Ergebnis wird sofort gespeichert)
+      const put = (k, idx) => {
+        const r = days[k] || { n: "", t: 0, s: 0, x: [] };
+        const name = ITEMS[idx].name;
+        if (r.x.includes(name)) problems.push(`${k}: ${name} doppelt am selben Tag`);
+        r.x.push(name); r.s++; r.n = name;
+        days[k] = r;
+        saveDays(days);
+      };
+      const seq = [];
+      for (let w = 0; w < 120; w++) {
+        const sat = new Date(2027, 0, 2 + 7 * w, 10).getTime();
+        const week = weekDaysOf(sat);                                  // am Samstag: Mo, Di, Mi
+        week.forEach((k) => put(k, pickIndex(sat, k)));
+        const again = week[Math.floor(Math.random() * 3)];             // einen Tag neu drehen
+        put(again, pickIndex(sat, again));
+        const mon = new Date(2027, 0, 4 + 7 * w, 10).getTime();        // Montag: „Ein Tag“ nachdrehen
+        put(lunchKeyOf(mon), pickIndex(mon));
+        week.forEach((k) => seq.push(days[k].n));
+      }
+      let repeats = 0;
+      for (let i = 1; i < seq.length; i++) if (seq[i] === seq[i - 1] || seq[i] === seq[i - 2]) repeats++;
+      return { problems, repeats, count: seq.length };
+    });
+    expect(res.problems).toEqual([]);
+    expect(res.count).toBe(360);
+    expect(res.repeats, "gleiches Gericht in einer Woche oder an aufeinanderfolgenden Essenstagen").toBe(0);
   });
 
   test("Tage mit „Kein Oma-Essen“ zählen nicht als Essenstag", async ({ page, openAt }) => {

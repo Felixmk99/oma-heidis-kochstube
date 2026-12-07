@@ -25,11 +25,13 @@ https://felixmk99.github.io/oma-heidis-kochstube/
     kleinem iPhone und Computer)
   - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, alte Nachtisch-Einträge
   - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche, Adventssonntage, Türchen
+  - `woche` – „Ganze Woche“: Umschalter, Tage wählen, pro Tag drehen + zweite Chance, geplante Tage
+    bleiben/neu drehen, Wochenplan-Karte, Joker eintragen (Regeln dazu in `regeln`, Layout in `rad`)
   - `sync` – zwei Handys, Funkloch, verweigerte Rechte, kaputte Daten, Uhr-Abweichung
   - `robust` – kaputter/voller/gesperrter Speicher, Neuladen beim Drehen
 - Tempo: Standardmäßig laufen die Tests mit „Bewegung reduzieren“ (kurze Drehung, kein Schnee/Konfetti).
   Nur `rad.spec.js` prüft die volle Animation. Tests mit Tag `@bildschirm` laufen zusätzlich auf
-  kleinem iPhone und Computer; WebKit (nur bei GitHub) prüft `inhalt`, `rad`, `ergebnis`, `plan`.
+  kleinem iPhone und Computer; WebKit (nur bei GitHub) prüft `inhalt`, `rad`, `ergebnis`, `plan`, `woche`.
   Neue Tests schlank halten: ganzer Lauf soll lokal unter ca. 2 Minuten bleiben.
 - `tests/helpers.js`: nachgebaute Firebase-Datenbank (prüft die Regeln aus `firebase-regeln.json`),
   steuerbarer Zufall (`__seed`, `__queue`), Fake-Uhr. `spinTo(page, "Gericht")` dreht gezielt.
@@ -42,6 +44,10 @@ https://felixmk99.github.io/oma-heidis-kochstube/
 - `DISHES`, `JOKERS`, `JOKER_CHANCE`, `NO_REPEAT_DAYS`, `LUNCH_DAYS`, `CUTOFF_HOUR`, `SHARED_DB_URL`.
 - `DAILY_DEC` (31 Sprüche, 1.–31.12.) und `DAILY_JAN` (6 Sprüche, 1.–6.1.): Tagesspruch unterm Rad
   („Türchen 7“ usw.). Jeder Spruch nur einmal, höchstens 90 Zeichen. `adventOf` erkennt die Adventssonntage.
+- Wochenplanung: `weekMode` (gemerkt in `omaHeidi.mode.v1`), `weekDaysOf` (ab nächstem Essenstag bis Mi),
+  `weekSkip`/`weekRedo` (weggelassene bzw. neu zu drehende Tage), `spinTarget`, `pickIndex(now, forDay)`
+  sperrt auch Gerichte anderer Tage derselben Woche (gilt auch bei „Ein Tag“). Kein neues Datenformat:
+  geplante Tage sind normale Tages-Einträge in der Zukunft. Texte: `WEEK_QUIPS`, `JOKER_OPEN`.
 - Verlauf pro Essenstag `{ n, t, s, x, p? }` in `localStorage` (`omaHeidi.plan.v2`) und Firebase
   (`oma-heidi/days/JJJJ-MM-TT`). Zusammenführen: neuestes `t` gewinnt, `x` wird vereinigt.
   Alte Einträge können noch `d` vom entfernten Joker „Doppelt Nachtisch“ haben – wird ignoriert
