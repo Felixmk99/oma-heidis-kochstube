@@ -23,7 +23,7 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
   oder in derselben Woche schon geplant ist, kommt nicht
 - **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
   (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
-- **Joker-Felder** (golden, je ca. 3 %): 👵 Oma entscheidet · 🌟 Wunschessen · 👴 Opa wünscht sich was
+- **Joker-Felder** (golden, je ca. 3 %): 👵 Oma entscheidet · 👴 Opa wünscht sich was
 - **Spannung:** Meistens bleibt das Rad erst knapp vor dem Ziel stehen, wackelt … und rutscht dann doch noch ein Feld weiter
 - **Gemeinsamer Verlauf** für Oma und Enkel (optional, siehe unten) – inklusive Wochenplan
 - **Adventskalender:** Unter dem Countdown jeden Tag vom 1.12. bis 6.1. ein eigener Spruch

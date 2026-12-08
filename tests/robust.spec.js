@@ -31,10 +31,10 @@ test.describe("Kaputter Speicher auf dem Handy", () => {
     for (const [label, value] of variants) {
       db.days = {}; // jede Variante startet ohne gemeinsamen Verlauf
       await withStorage(page, openAt, JSON.stringify(value));
-      const res = await spinTo(page, "Suppe");
-      expect(res.name, label).toBe("Suppe");
+      const res = await spinTo(page, "Kartoffelsuppe");
+      expect(res.name, label).toBe("Kartoffelsuppe");
       await closeCard(page);
-      expect(await planText(page), label).toBe("📅 Heute gibt's: 🥣 Suppe");
+      expect(await planText(page), label).toBe("📅 Heute gibt's: 🥔 Kartoffelsuppe");
     }
   });
 
@@ -102,7 +102,7 @@ test.describe("Ungewöhnliche Bedienung", () => {
   test("Dauer-Drehen am selben Tag (über 100×): immer ein Ergebnis, Datenbank-Regeln eingehalten", async ({ page, openAt, db }) => {
     await openAt(page, MONDAY);
     const all = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => x.name));
-    await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 98, x: all.slice(-30), p: 1 } });
+    await setDays(page, { "2026-12-07": { n: "Kartoffelsuppe", t: 1, s: 98, x: all.slice(-30), p: 1 } });
     await openAt(page, MONDAY, { reload: true });
     await page.evaluate(() => window.__seed(17));
     for (let i = 0; i < 3; i++) {

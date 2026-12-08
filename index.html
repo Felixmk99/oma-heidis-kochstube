@@ -956,27 +956,23 @@
     { name: "Schnitzel",              e: "🥩", q: "Plattgeklopft, paniert, perfekt. Nachschlag ist Pflicht." },
     { name: "Gulasch",                e: "🍲", q: "Schmeckt heute gut – und morgen noch besser." },
     { name: "Kartoffelgulasch",       e: "🌶️", q: "Paprika rein, Kartoffeln rein, glücklich raus." },
-    { name: "Bauerntopf",             e: "🥘", q: "Alles in einen Topf – wie die ganze Familie an Weihnachten." },
     { name: "Fleischpflanzerl",       e: "🧆", q: "Für Nicht-Bayern: Frikadellen. Nur besser." },
     { name: "Pfannkuchen",            e: "🥞", q: "Einer für Oma, fünf für dich." },
-    { name: "Reisauflauf",            e: "🍮", q: "Süß, warm, ofenfrisch – Nachtisch als Hauptspeise. Genial." },
     { name: "Milchreis",              e: "🍚", q: "Mit Zimt und Zucker. Keine Diskussion." },
     { name: "Arme Ritter",            e: "🍞", q: "Arm an Rittern, reich an Zucker." },
     { name: "Nudeln mit Tomatensoße", short: "Tomatennudeln", e: "🍅", q: "Der Klassiker. Parmesan bitte großzügig." },
     { name: "Bolognese",              e: "🍝", q: "Wer kleckert, muss abspülen." },
     { name: "Lasagne",                e: "🥧", q: "Schicht für Schicht purer Seelenfrieden." },
     { name: "Nudelauflauf",           e: "🍜", q: "Oben knusprig, unten Nudeln – ums Eckstück wird gestritten." },
-    { name: "Suppe",                  e: "🥣", q: "Wärmt von innen – besser als jeder Wollpulli." },
-    { name: "Leberknödel",            e: "🥟", q: "Ein Knödel ist kein Knödel. Zwei sind Pflicht." },
-    { name: "Kartoffeln",             e: "🥔", q: "Ehrlich, einfach, unschlagbar." },
+    { name: "Kartoffelsuppe",         e: "🥔", q: "Mit Würstl drin. Ohne Würstl ist's nur heißes Kartoffelwasser." },
+    { name: "Leberknödelsuppe",       e: "🥣", q: "Ein Knödel ist kein Knödel – zwei sind Pflicht. Wärmt besser als jeder Wollpulli." },
     { name: "Kaspressknödel",         e: "🧀", q: "Käse, Knödel, Tirol – was will man mehr?" },
     { name: "Tiroler Gröstl",         e: "🍳", q: "Mit Spiegelei obendrauf, sonst gilt's nicht." },
     { name: "Fischstäbchen",          e: "🐟", q: "Kinderteller-Nostalgie. Ketchup ausdrücklich erlaubt." },
     { name: "Käsespätzle",            e: "🫕", q: "Mit Röstzwiebeln. Zieht Fäden bis Silvester." },
     { name: "Knödel mit Pilzen",      short: "Knödel & Pilze", e: "🍄", q: "Schwammerl und Knödel – ein Traumpaar." },
-    { name: "Spinatknödel mit Butter", short: "Spinatknödel", e: "🥬", q: "Grün, rund und in Butter geschwenkt. Zählt als Gemüse!" },
     { name: "Dampfnudeln",            e: "☁️", q: "Fluffig wie Neuschnee. Vanillesoße nicht vergessen!" },
-    { name: "Fleisch-Sahne-Ofen",     short: "Sahne-Ofen", e: "🍖", q: "Fleisch, Sahne, Ofen. Drei Worte, ein Gedicht." },
+    { name: "Paprika-Sahne-Schnitzel", short: "Paprikaschnitzel", e: "🫑", q: "Paprika, Sahne, Schnitzel. Drei Worte, ein Gedicht – und die Soße wird aufgetunkt!" },
     { name: "Reiberdatschi",          e: "🍎", q: "Mit Apfelmus. Alles andere is a Schmarrn." },
   ];
 
@@ -986,12 +982,10 @@
   const JOKERS = [
     { name: "Oma entscheidet", e: "👵", joker: "oma",
       q: "Heute hat die Küchenchefin freie Hand. Widerspruch zwecklos!" },
-    { name: "Wunschessen", e: "🌟", joker: "wish",
-      q: "Der Enkel darf sich was wünschen … und muss jetzt doch selber überlegen. Pech gehabt! 😅" },
     { name: "Opa wünscht sich was", short: "Opas Wunsch", e: "👴", joker: "opa",
       q: "Heute hat ausnahmsweise Opa das Sagen! Genießt es, Opa – das kommt nicht oft vor. 😄" },
   ];
-  const JOKER_CHANCE = 0.03;    // Wahrscheinlichkeit pro Joker-Feld (alle drei zusammen ca. 9 %)
+  const JOKER_CHANCE = 0.03;    // Wahrscheinlichkeit pro Joker-Feld (beide zusammen ca. 6 %)
   const NO_REPEAT_DAYS = 2;     // Gerichte der letzten 2 Essenstage kommen nicht dran
   const LUNCH_DAYS = [1, 2, 3]; // Essenstage bei Oma: 1 = Montag, 2 = Dienstag, 3 = Mittwoch
   const CUTOFF_HOUR = 14;       // ab 14 Uhr zählt eine Drehung für den nächsten Essenstag
@@ -1528,7 +1522,6 @@
   ];
   const JOKER_OPEN = {
     oma: "Noch offen – Oma verrät es, wenn sie mag. Dann hier eintragen. 🤫",
-    wish: "Noch offen – wer sich was wünscht, trägt's hier ein! ✍️",
     opa: "Noch offen – Opa, sag an, was du willst! 👴",
   };
 
@@ -2154,7 +2147,7 @@
     "Opa fragt, ob's heute was mit Soße gibt. Opa fragt das jeden Tag. 👴",
     "Noch kein Geschenk für Oma? Ein Gutschein für „Einmal Abwasch“ geht immer. 🎁",
     "Zerbrochene Plätzchen haben keine Kalorien – die fallen beim Brechen raus. 🍪",
-    "Lieblingsessen nicht auf dem Rad? Einfach auf den Wunschessen-Joker hoffen! 🌟",
+    "Lieblingsessen nicht dabei? Auf den Opa-Joker hoffen – und Opa vorher bestechen. 👴",
     "Omas Küchen-Uhr: „Gleich fertig“ heißt noch 20 Minuten. ⏰",
     "Der Kartoffelsalat für Heiligabend ist in Planung. Die Würstchen sind schon nervös. 🥔",
     "Längste Nacht des Jahres – also extra viel Zeit für Plätzchen. 🌙",

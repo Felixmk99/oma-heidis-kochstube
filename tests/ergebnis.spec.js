@@ -40,7 +40,7 @@ test.describe("Ergebnis-Karte", () => {
 
   test("schließen per X-Knopf, Tippen daneben und Escape-Taste", async ({ page, openAt }) => {
     await openAt(page, MONDAY);
-    for (const [how, dish] of [["X-Knopf", "Gulasch"], ["Tippen daneben", "Lasagne"], ["Escape-Taste", "Suppe"]]) {
+    for (const [how, dish] of [["X-Knopf", "Gulasch"], ["Tippen daneben", "Lasagne"], ["Escape-Taste", "Kartoffelsuppe"]]) {
       await spinTo(page, dish);
       if (how === "X-Knopf") await page.click("#closeBtn");
       if (how === "Tippen daneben") await page.mouse.click(5, 5);
@@ -63,7 +63,7 @@ test.describe("Ergebnis-Karte", () => {
     const want = [
       ["Gulasch", "Das Christkind hat entschieden:"],
       ["Lasagne", "Na gut, zweiter Versuch …"],
-      ["Suppe", "Dritter Versuch?! Jetzt gilt's aber:"],
+      ["Kartoffelsuppe", "Dritter Versuch?! Jetzt gilt's aber:"],
       ["Milchreis", "Oma Heidi sieht alles 👀 Letztes Wort:"],
       ["Bolognese", "Oma Heidi sieht alles 👀 Letztes Wort:"],
     ];
@@ -74,7 +74,7 @@ test.describe("Ergebnis-Karte", () => {
     const rec = (await days(page))["2026-12-07"];
     expect(rec.n, "das letzte Ergebnis gilt").toBe("Bolognese");
     expect(rec.s).toBe(5);
-    expect(rec.x).toEqual(["Gulasch", "Lasagne", "Suppe", "Milchreis", "Bolognese"]);
+    expect(rec.x).toEqual(["Gulasch", "Lasagne", "Kartoffelsuppe", "Milchreis", "Bolognese"]);
     expect(await planText(page)).toBe("📅 Heute gibt's: 🍝 Bolognese");
   });
 });
@@ -82,7 +82,6 @@ test.describe("Ergebnis-Karte", () => {
 test.describe("Joker", () => {
   const cases = [
     ["Oma entscheidet", "👵"],
-    ["Wunschessen", "🌟"],
     ["Opa wünscht sich was", "👴"],
   ];
   for (const [name, e] of cases) {
@@ -115,8 +114,8 @@ test.describe("Joker", () => {
     await spinTo(page, "Oma entscheidet");
     await closeCard(page);
     await page.click("#planEdit");
-    await page.locator("#pickerGrid .pick", { hasText: "Leberknödel" }).click();
-    expect(await planText(page)).toBe("📅 Heute gibt's: 🥟 Leberknödel");
+    await page.locator("#pickerGrid .pick", { hasText: "Leberknödelsuppe" }).click();
+    expect(await planText(page)).toBe("📅 Heute gibt's: 🥣 Leberknödelsuppe");
   });
 });
 

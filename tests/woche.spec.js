@@ -175,14 +175,14 @@ test("Joker in der Wochenplanung: Gericht gleich oder später eintragen", async 
   expect(b.btn).toBe("🎄 Dienstag drehen!");
 
   // Dienstag: Joker erst mal offen lassen → in der Wochenplan-Karte nachtragen
-  r = await spinTo(page, "Wunschessen");
+  r = await spinTo(page, "Opa wünscht sich was");
   expect(r.fixHidden).toBe(false);
   await confirm(page);
   let w = await weekCard(page);
-  expect(w.rows[1]).toMatchObject({ day: DI, dish: "🌟 Wunschessen", fix: true });
+  expect(w.rows[1]).toMatchObject({ day: DI, dish: "👴 Opa wünscht sich was", fix: true });
   expect(w.rows[1].quip).toContain("Noch offen");
   expect(w.wa).toContain("📅 Mo 14.12.: 🥧 *Lasagne*");
-  expect(w.wa).toContain("📅 Di 15.12.: 🌟 *Wunschessen* (Joker 🃏 – noch offen)");
+  expect(w.wa).toContain("📅 Di 15.12.: 👴 *Opa wünscht sich was* (Joker 🃏 – noch offen)");
   await page.locator(".week-row-fix").click();
   await expect(page.locator("#pickerTitle")).toHaveText("Was gibt's am Dienstag?");
   await pick(page, "Gulasch");

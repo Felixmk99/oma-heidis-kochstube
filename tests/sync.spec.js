@@ -54,11 +54,11 @@ test.describe("Gemeinsamer Verlauf", () => {
     await openAt(page, MON(9));
     const oma = await newDevice("Oma");
     await openAt(oma, MON(9, 1));
-    await spinTo(oma, "Suppe");
+    await spinTo(oma, "Kartoffelsuppe");
     await expect.poll(() => db.days["2026-12-07"]).toBeTruthy();
     expect(await planText(page)).toBeNull();
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await expect.poll(() => planText(page)).toBe("📅 Heute gibt's: 🥣 Suppe");
+    await expect.poll(() => planText(page)).toBe("📅 Heute gibt's: 🥔 Kartoffelsuppe");
   });
 
   test("Funkloch: Ergebnis wird gemerkt und später automatisch hochgeladen", async ({ page, openAt, db }) => {
@@ -175,9 +175,9 @@ test.describe("Gemeinsamer Verlauf", () => {
       expect(r.x.every((v) => typeof v === "string")).toBe(true);
     }
     // Weiterdrehen und Hochladen muss trotzdem regelkonform klappen (sonst schlägt der Test am Ende fehl)
-    const res = await spinTo(page, "Suppe");
-    expect(res.name).toBe("Suppe");
-    await expect.poll(() => db.days["2026-12-07"].n).toBe("Suppe");
+    const res = await spinTo(page, "Kartoffelsuppe");
+    expect(res.name).toBe("Kartoffelsuppe");
+    await expect.poll(() => db.days["2026-12-07"].n).toBe("Kartoffelsuppe");
   });
 
   test("Alte Einträge vom früheren Joker „Doppelt Nachtisch“ stören nicht und lösen kein Hochladen aus", async ({ page, openAt, db }) => {

@@ -38,7 +38,7 @@ test.describe("Aussehen", () => {
     await openAt(page, D(2026, 12, 12, 10));
     const planned = (n) => ({ n, t: 1, s: 1, x: [n] });
     await page.evaluate((d) => window.__omaRad.saveDays(d),
-      { "2026-12-14": planned("Fleisch-Sahne-Ofen"), "2026-12-15": planned("Knödel mit Pilzen"), "2026-12-16": planned("Wunschessen") });
+      { "2026-12-14": planned("Paprika-Sahne-Schnitzel"), "2026-12-15": planned("Knödel mit Pilzen"), "2026-12-16": planned("Opa wünscht sich was") });
     await page.locator("#modeWeek").click();
     await page.locator('.wday[data-day="2026-12-16"]').click();
     await expect(page.locator("#spinBtn")).toHaveText("🎄 Mittwoch neu drehen!");
@@ -173,7 +173,7 @@ test.describe("Drehen", () => {
     await page.setViewportSize({ width: vp.height, height: vp.width });
     await page.clock.runFor(500);
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
-    const res = await spinTo(page, "Suppe");
+    const res = await spinTo(page, "Kartoffelsuppe");
     expect((await pointerItem(page)).name).toBe(res.name);
     expect(await overflow(page)).toEqual({ doc: 0, body: 0, scrollX: 0 });
   });

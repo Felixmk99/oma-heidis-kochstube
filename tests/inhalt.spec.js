@@ -10,8 +10,8 @@ test.describe("Inhalt und Daten", () => {
     const dishes = info.filter((x) => !x.joker);
     const jokers = info.filter((x) => x.joker);
 
-    expect(dishes.length).toBe(25);
-    expect(jokers.map((j) => j.name)).toEqual(["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"]);
+    expect(dishes.length).toBe(21);
+    expect(jokers.map((j) => j.name)).toEqual(["Oma entscheidet", "Opa wünscht sich was"]);
     expect(new Set(info.map((x) => x.name)).size, "doppelte Namen").toBe(info.length);
     for (const x of info) {
       expect(x.name.trim(), "leerer Name").not.toBe("");
@@ -20,22 +20,26 @@ test.describe("Inhalt und Daten", () => {
       expect(x.q && x.q.length > 5, `"${x.name}" hat keinen Spruch`).toBeTruthy();
     }
     // Die Korrekturen aus dem Chat sind drin
-    for (const n of ["Knödel mit Pilzen", "Spinatknödel mit Butter", "Nudeln mit Tomatensoße", "Kartoffelgulasch", "Fleischpflanzerl", "Reiberdatschi", "Nudelauflauf"]) {
+    for (const n of ["Knödel mit Pilzen", "Nudeln mit Tomatensoße", "Kartoffelgulasch", "Fleischpflanzerl", "Reiberdatschi",
+      "Nudelauflauf", "Kartoffelsuppe", "Leberknödelsuppe", "Paprika-Sahne-Schnitzel"]) {
       expect(dishes.map((d) => d.name)).toContain(n);
     }
-    expect(dishes.map((d) => d.name)).not.toContain("Spinat mit Butter");
-    expect(info.map((d) => d.name), "Joker wurde entfernt").not.toContain("Doppelt Nachtisch");
+    for (const n of ["Spinat mit Butter", "Spinatknödel mit Butter", "Kartoffeln", "Reisauflauf", "Bauerntopf", "Suppe",
+      "Leberknödel", "Fleisch-Sahne-Ofen", "Doppelt Nachtisch", "Wunschessen"]) {
+      expect(info.map((d) => d.name), `"${n}" wurde entfernt`).not.toContain(n);
+    }
     expect(new Set(dishes.map((x) => x.e)).size, "jedes Gericht hat ein eigenes Emoji").toBe(dishes.length);
   });
 
   test("Speisekarte zeigt alle Gerichte und Joker", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
-    await expect(page.locator("#menuCount")).toHaveText("25 Gerichte");
-    await expect(page.locator("#menuList li")).toHaveCount(25);
+    await expect(page.locator("#menuCount")).toHaveText("21 Gerichte");
+    await expect(page.locator("#menuList li")).toHaveCount(21);
     await expect(page.locator("#menuList")).toContainText("🍜 Nudelauflauf");
-    await expect(page.locator("#menuJokers")).toContainText("3 goldene Joker-Felder");
+    await expect(page.locator("#menuJokers")).toContainText("2 goldene Joker-Felder");
     await expect(page.locator("#menuJokers")).not.toContainText("Nachtisch");
-    for (const j of ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"]) {
+    await expect(page.locator("#menuJokers")).not.toContainText("Wunschessen");
+    for (const j of ["Oma entscheidet", "Opa wünscht sich was"]) {
       await expect(page.locator("#menuJokers")).toContainText(j);
     }
   });
@@ -44,7 +48,7 @@ test.describe("Inhalt und Daten", () => {
     await openAt(page, D(2026, 12, 7, 10));
     const fills = await page.evaluate(() => [...document.querySelectorAll("#disk > path")].map((p) => p.getAttribute("fill")));
     const jokers = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => !!x.joker));
-    expect(fills.length).toBe(28);
+    expect(fills.length).toBe(23);
     for (let i = 0; i < fills.length; i++) {
       const j = (i + 1) % fills.length;
       expect(fills[i], `Feld ${i} und ${j} haben dieselbe Farbe`).not.toBe(fills[j]);
@@ -61,7 +65,7 @@ test.describe("Inhalt und Daten", () => {
       const b = t.getBBox();
       return { text: t.textContent, start: b.x, end: b.x + b.width, size: parseFloat(t.getAttribute("font-size")) };
     }));
-    expect(labels.length).toBe(28);
+    expect(labels.length).toBe(23);
     for (const l of labels) {
       expect(l.size, `"${l.text}" zu klein`).toBeGreaterThanOrEqual(9.5);
       expect(l.start, `"${l.text}" ragt in die Mitte`).toBeGreaterThanOrEqual(70);

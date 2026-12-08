@@ -69,9 +69,9 @@ test.describe("Keine Wiederholung", () => {
 
   test("Was für diesen Tag schon gedreht wurde, kommt beim Nachdrehen nicht", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
-    await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 3, x: ["Schnitzel", "Lasagne", "Suppe"] } });
+    await setDays(page, { "2026-12-07": { n: "Kartoffelsuppe", t: 1, s: 3, x: ["Schnitzel", "Lasagne", "Kartoffelsuppe"] } });
     const c = await countPicks(page, 3000);
-    for (const n of ["Schnitzel", "Lasagne", "Suppe"]) expect(c[n] || 0, n).toBe(0);
+    for (const n of ["Schnitzel", "Lasagne", "Kartoffelsuppe"]) expect(c[n] || 0, n).toBe(0);
   });
 
   test("Wochenplanung: in einer Woche nichts doppelt – auch beim Neu-Drehen einzelner Tage", async ({ page, openAt }) => {
@@ -138,10 +138,10 @@ test.describe("Keine Wiederholung", () => {
   test("Notfall: alles schon gedreht → trotzdem ein Ergebnis, nur nicht das letzte", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
     const all = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => x.name));
-    await setDays(page, { "2026-12-07": { n: "Suppe", t: 1, s: 99, x: all } });
+    await setDays(page, { "2026-12-07": { n: "Kartoffelsuppe", t: 1, s: 99, x: all } });
     const c = await countPicks(page, 2000);
-    expect(c["Suppe"] || 0).toBe(0);
-    const jokers = ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"];
+    expect(c["Kartoffelsuppe"] || 0).toBe(0);
+    const jokers = ["Oma entscheidet", "Opa wünscht sich was"];
     for (const j of jokers) expect(c[j] || 0).toBe(0);
     expect(Object.values(c).reduce((a, b) => a + b, 0)).toBe(2000);
   });
@@ -151,20 +151,20 @@ test.describe("Fairer Zufall und Joker-Chancen", () => {
   test("Lange nicht gegessen schlägt gerade erst gegessen deutlich", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 14, 9)); // Montag
     // Schnitzel: letzter Mittwoch (5 Tage her) – erlaubt, aber frisch. Gulasch: 8 Wochen her.
-    const h = { "2026-10-19": rec("Gulasch"), "2026-12-09": rec("Schnitzel"), "2026-12-08": rec("Suppe"), "2026-12-07": rec("Lasagne") };
+    const h = { "2026-10-19": rec("Gulasch"), "2026-12-09": rec("Schnitzel"), "2026-12-08": rec("Kartoffelsuppe"), "2026-12-07": rec("Lasagne") };
     await setDays(page, h);
     const c = await countPicks(page, 20000, { seed: 7 });
-    expect(c["Suppe"] || 0).toBe(0); // vorletzter Essenstag
+    expect(c["Kartoffelsuppe"] || 0).toBe(0); // vorletzter Essenstag
     expect(c["Schnitzel"] || 0).toBe(0); // letzter Essenstag
     // Lasagne (7 Tage her, Gewicht 4) gegen Gulasch (56 Tage her, Gewicht 81)
     expect((c["Gulasch"] || 0) / Math.max(1, c["Lasagne"] || 0)).toBeGreaterThan(8);
   });
 
-  test("Jeder Joker hat ca. 3 % Chance (zusammen ca. 9 %)", async ({ page, openAt }) => {
+  test("Jeder Joker hat ca. 3 % Chance (zusammen ca. 6 %)", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
     const N = 40000;
     const c = await countPicks(page, N, { seed: 3 });
-    for (const j of ["Oma entscheidet", "Wunschessen", "Opa wünscht sich was"]) {
+    for (const j of ["Oma entscheidet", "Opa wünscht sich was"]) {
       const share = (c[j] || 0) / N;
       expect(share, j).toBeGreaterThan(0.024);
       expect(share, j).toBeLessThan(0.036);
@@ -213,7 +213,7 @@ test.describe("Fairer Zufall und Joker-Chancen", () => {
     });
     expect(res.problems).toEqual([]);
     expect(res.repeats, "gleiche Gerichte an aufeinanderfolgenden Essenstagen").toBe(0);
-    expect(res.dishKinds).toBe(25);
+    expect(res.dishKinds).toBe(21);
     expect(res.min, "seltenstes Gericht").toBeGreaterThanOrEqual(14);
     expect(res.max, "häufigstes Gericht").toBeLessThanOrEqual(34);
     expect(res.gapMax, "längste Pause eines Gerichts (Essenstage)").toBeLessThanOrEqual(90);
