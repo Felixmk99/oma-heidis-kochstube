@@ -21,6 +21,9 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
   oder später eintragen. Geplant wird ab dem nächsten Essenstag bis Mittwoch (ab Mi 14 Uhr die nächste Woche).
 - **Keine Wiederholung:** Was an den letzten 2 Essenstagen dran war, für diesen Tag schon gedreht wurde
   oder in derselben Woche schon geplant ist, kommt nicht
+- **Fleischpause:** Nie zweimal direkt hintereinander Fleisch (Mo→Di, Di→Mi) – auch beim Planen der
+  ganzen Woche. Dann steht auf der Karte z. B. „🥦 Fleischpause – am Montag gab's schon Gulasch!“
+  Ein freier Tag oder das Wochenende dazwischen zählt als Pause. Von Hand eintragen geht immer.
 - **Fairer Zufall:** Je länger es ein Gericht nicht gab, desto größer seine Chance
   (1 Woche her → 4×, 2 Wochen → 9×, 4 Wochen → 25× so wahrscheinlich)
 - **Joker-Felder** (golden, je ca. 3 %): 👵 Oma entscheidet · 👴 Opa wünscht sich was
@@ -34,10 +37,11 @@ Einmal drehen, und das Christkind entscheidet, was Oma Heidi heute kocht.
 In `index.html` die Liste `DISHES` bearbeiten. Jede Zeile ist ein Gericht:
 
 ```js
-{ name: "Schnitzel", e: "🥩", q: "Plattgeklopft, paniert, perfekt." },
+{ name: "Schnitzel", e: "🥩", fleisch: true, q: "Plattgeklopft, paniert, perfekt." },
 ```
 
-`name` = Name, `e` = Emoji, `q` = Spruch, optional `short` = kürzerer Name fürs Rad.
+`name` = Name, `e` = Emoji, `q` = Spruch, optional `short` = kürzerer Name fürs Rad,
+optional `fleisch: true` = Gericht mit Fleisch (für die Fleischpause).
 Das Rad passt sich automatisch an. Die Joker stehen direkt darunter in `JOKERS`.
 
 Essenstage und Uhrzeit-Grenze: `LUNCH_DAYS` (1 = Montag … 0 = Sonntag) und `CUTOFF_HOUR`.

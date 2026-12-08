@@ -681,6 +681,18 @@
     font-weight: 700;
     color: var(--green);
   }
+  .meat-note {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(31, 122, 77, .1);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--green);
+    text-wrap: balance;
+  }
   .quip {
     margin-top: 10px;
     font-size: 16px;
@@ -894,6 +906,7 @@
       <div class="dish-emoji" id="dishEmoji">🍽️</div>
       <h2 class="dish-name" id="dishName" tabindex="-1">…</h2>
       <p class="for-day" id="forDay"></p>
+      <p class="meat-note" id="meatNote" hidden></p>
       <p class="quip" id="quip"></p>
       <div class="actions">
         <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">
@@ -951,28 +964,29 @@
   // short = kurzer Name fürs Rad (optional)
   // e     = Emoji
   // q     = lustiger Spruch
+  // fleisch: true = Gericht mit Fleisch (kommt nie an zwei Essenstagen direkt hintereinander)
   // ---------------------------------------------------------------
   const DISHES = [
-    { name: "Schnitzel",              e: "🥩", q: "Plattgeklopft, paniert, perfekt. Nachschlag ist Pflicht." },
-    { name: "Gulasch",                e: "🍲", q: "Schmeckt heute gut – und morgen noch besser." },
-    { name: "Kartoffelgulasch",       e: "🌶️", q: "Paprika rein, Kartoffeln rein, glücklich raus." },
-    { name: "Fleischpflanzerl",       e: "🧆", q: "Für Nicht-Bayern: Frikadellen. Nur besser." },
+    { name: "Schnitzel",              e: "🥩", fleisch: true, q: "Plattgeklopft, paniert, perfekt. Nachschlag ist Pflicht." },
+    { name: "Gulasch",                e: "🍲", fleisch: true, q: "Schmeckt heute gut – und morgen noch besser." },
+    { name: "Kartoffelgulasch",       e: "🌶️", fleisch: true, q: "Paprika rein, Kartoffeln rein, glücklich raus." },
+    { name: "Fleischpflanzerl",       e: "🧆", fleisch: true, q: "Für Nicht-Bayern: Frikadellen. Nur besser." },
     { name: "Pfannkuchen",            e: "🥞", q: "Einer für Oma, fünf für dich." },
     { name: "Milchreis",              e: "🍚", q: "Mit Zimt und Zucker. Keine Diskussion." },
     { name: "Arme Ritter",            e: "🍞", q: "Arm an Rittern, reich an Zucker." },
     { name: "Nudeln mit Tomatensoße", short: "Tomatennudeln", e: "🍅", q: "Der Klassiker. Parmesan bitte großzügig." },
-    { name: "Bolognese",              e: "🍝", q: "Wer kleckert, muss abspülen." },
-    { name: "Lasagne",                e: "🥧", q: "Schicht für Schicht purer Seelenfrieden." },
+    { name: "Bolognese",              e: "🍝", fleisch: true, q: "Wer kleckert, muss abspülen." },
+    { name: "Lasagne",                e: "🥧", fleisch: true, q: "Schicht für Schicht purer Seelenfrieden." },
     { name: "Nudelauflauf",           e: "🍜", q: "Oben knusprig, unten Nudeln – ums Eckstück wird gestritten." },
-    { name: "Kartoffelsuppe",         e: "🥔", q: "Mit Würstl drin. Ohne Würstl ist's nur heißes Kartoffelwasser." },
-    { name: "Leberknödelsuppe",       e: "🥣", q: "Ein Knödel ist kein Knödel – zwei sind Pflicht. Wärmt besser als jeder Wollpulli." },
+    { name: "Kartoffelsuppe",         e: "🥔", q: "Sämig, heiß, mit viel Majoran – besser als jede Wärmflasche." },
+    { name: "Leberknödelsuppe",       e: "🥣", fleisch: true, q: "Ein Knödel ist kein Knödel – zwei sind Pflicht. Wärmt besser als jeder Wollpulli." },
     { name: "Kaspressknödel",         e: "🧀", q: "Käse, Knödel, Tirol – was will man mehr?" },
     { name: "Tiroler Gröstl",         e: "🍳", q: "Mit Spiegelei obendrauf, sonst gilt's nicht." },
     { name: "Fischstäbchen",          e: "🐟", q: "Kinderteller-Nostalgie. Ketchup ausdrücklich erlaubt." },
     { name: "Käsespätzle",            e: "🫕", q: "Mit Röstzwiebeln. Zieht Fäden bis Silvester." },
     { name: "Knödel mit Pilzen",      short: "Knödel & Pilze", e: "🍄", q: "Schwammerl und Knödel – ein Traumpaar." },
     { name: "Dampfnudeln",            e: "☁️", q: "Fluffig wie Neuschnee. Vanillesoße nicht vergessen!" },
-    { name: "Paprika-Sahne-Schnitzel", short: "Paprikaschnitzel", e: "🫑", q: "Paprika, Sahne, Schnitzel. Drei Worte, ein Gedicht – und die Soße wird aufgetunkt!" },
+    { name: "Paprika-Sahne-Schnitzel", short: "Paprikaschnitzel", e: "🫑", fleisch: true, q: "Paprika, Sahne, Schnitzel. Drei Worte, ein Gedicht – und die Soße wird aufgetunkt!" },
     { name: "Reiberdatschi",          e: "🍎", q: "Mit Apfelmus. Alles andere is a Schmarrn." },
   ];
 
@@ -1406,6 +1420,15 @@
     for (let d = first; isLunchKey(d); d = addDays(d, 1)) out.push(d);
     return out;
   }
+  // Fleischpause: Gibt's am Essenstag direkt davor oder danach schon Fleisch (Mo↔Di, Di↔Mi)?
+  // Liefert diesen Tag, sonst null. Ein freier Tag oder das Wochenende dazwischen unterbricht.
+  function meatNeighbor(days, k) {
+    for (const d of [addDays(k, -1), addDays(k, 1)]) {
+      const it = isLunchKey(d) && days[d] && days[d].n && findItem(days[d].n);
+      if (it && it.fleisch) return d;
+    }
+    return null;
+  }
 
   const isSelected = (k, days) => (days[k] ? weekRedo.has(k) : !weekSkip.has(k));
   function nextWeekDay(now = Date.now()) {
@@ -1622,6 +1645,7 @@
   // Wählt das Feld für den Essenstag forDay:
   //  • nichts, was für diesen Tag schon dran war, an den 2 Essenstagen davor
   //    oder an einem anderen Tag derselben Woche (z. B. schon geplantes Di/Mi)
+  //  • kein Fleisch, wenn der Essenstag direkt davor oder danach schon Fleisch hat
   //  • Gerichte, die es lange nicht gab, haben deutlich bessere Chancen
   //  • jedes Joker-Feld hat eine feste kleine Chance
   function pickIndex(now = Date.now(), forDay = spinTarget(now)) {
@@ -1645,7 +1669,10 @@
     };
 
     const all = ITEMS.map((it, i) => i);
-    let dishes = all.filter((i) => !ITEMS[i].joker && !blocked.has(ITEMS[i].name));
+    const free = all.filter((i) => !ITEMS[i].joker && !blocked.has(ITEMS[i].name));
+    const meatless = meatNeighbor(days, today) ? free.filter((i) => !ITEMS[i].fleisch) : free;
+    // Fleischpause nur lockern, wenn sonst gar nichts mehr übrig wäre (sehr oft nachgedreht)
+    let dishes = meatless.length ? meatless : free;
     if (!dishes.length) {
       // Notfall (unzählige Male gedreht): nur das letzte Ergebnis sperren
       const lastName = days[today] && days[today].n;
@@ -1980,6 +2007,16 @@
     const label = dayLabel(forDay);
     $("forDay").textContent = label === "Heute" ? "📅 Für heute" : label === "Morgen" ? "📅 Für morgen" : `📅 Für ${label}, ${keyDate(forDay).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}`;
     $("live").textContent = item.joker ? `Joker: ${item.name}.` : `${label} gibt's ${item.name}.`;
+    // Fleischpause-Hinweis, wenn die Regel gegriffen hat
+    const days = loadDays();
+    const meatDay = !item.joker && !item.fleisch && meatNeighbor(days, forDay);
+    $("meatNote").hidden = !meatDay;
+    if (meatDay) {
+      const l = dayLabel(meatDay);
+      const when = l === "Heute" ? "heute" : l === "Morgen" ? "morgen" : `am ${l}`;
+      const verb = meatDay < lunchKeyOf(Date.now()) ? "gab's" : "gibt's";   // schon gegessen?
+      $("meatNote").textContent = `🥦 Fleischpause – ${when} ${verb} schon ${days[meatDay].n}!`;
+    }
 
     const head = item.joker
       ? `🃏 Joker: ${item.e} *${item.name}*!`

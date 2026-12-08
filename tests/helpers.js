@@ -215,6 +215,7 @@ async function readResult(page) {
       verdict: $("verdict").textContent,
       quip: $("quip").textContent,
       forDay: $("forDay").textContent,
+      meatNote: $("meatNote").hidden ? null : $("meatNote").textContent,   // „Fleischpause“-Hinweis
       wa: decodeURIComponent(($("waBtn").getAttribute("href") || "").replace("https://wa.me/?text=", "")),
       waHidden: $("waBtn").hidden,
       againHidden: $("againBtn").hidden,

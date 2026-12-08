@@ -149,14 +149,14 @@ test.describe("Verlauf (Chips unten)", () => {
   test("Korrektur wirkt auf die Sperre fürs nächste Drehen", async ({ page, openAt }) => {
     await openWith(page, openAt, D(2026, 12, 9, 9), { "2026-12-07": rec("Kartoffelsuppe"), "2026-12-08": rec("Bolognese") });
     await page.locator('#chips .chip[data-day="2026-12-08"]').click();
-    await page.locator("#pickerGrid .pick", { hasText: /^🥩 Schnitzel$/ }).click();
+    await page.locator("#pickerGrid .pick", { hasText: /^🥞 Pfannkuchen$/ }).click();
     const c = await page.evaluate(() => {
       window.__seed(1);
       const out = {};
       for (let i = 0; i < 3000; i++) { const n = window.__omaRad.ITEMS[window.__omaRad.pickIndex()].name; out[n] = (out[n] || 0) + 1; }
       return out;
     });
-    expect(c["Schnitzel"] || 0).toBe(0);
+    expect(c["Pfannkuchen"] || 0).toBe(0);
     expect(c["Kartoffelsuppe"] || 0).toBe(0);
     expect(c["Bolognese"] || 0, "wurde ja doch nicht gegessen").toBeGreaterThan(0);
   });
@@ -177,8 +177,8 @@ test.describe("Verlauf (Chips unten)", () => {
   test("Unbekannte (z. B. umbenannte) Gerichte werden übersprungen statt Fehler", async ({ page, openAt }) => {
     await openWith(page, openAt, D(2026, 12, 9, 9), { "2026-12-07": rec("Spinat mit Butter"), "2026-12-08": rec("Gulasch") });
     expect((await chips(page)).map((c) => c.text)).toEqual(["🍲 Gulasch"]);
-    const res = await spinTo(page, "Lasagne");
-    expect(res.name).toBe("Lasagne");
+    const res = await spinTo(page, "Kaspressknödel");
+    expect(res.name).toBe("Kaspressknödel");
   });
 });
 

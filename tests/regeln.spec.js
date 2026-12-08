@@ -3,15 +3,15 @@ const { test, expect, D, setDays } = require("./helpers");
 
 const rec = (n, extra = {}) => ({ n, t: 1, s: 1, x: [n], ...extra });
 
-// N-mal auslosen (ohne zu speichern) und zählen
-async function countPicks(page, times, { seed = 1 } = {}) {
-  return page.evaluate(([times, seed]) => {
+// N-mal auslosen (ohne zu speichern) und zählen – optional für einen bestimmten Essenstag
+async function countPicks(page, times, { seed = 1, day } = {}) {
+  return page.evaluate(([times, seed, day]) => {
     window.__seed(seed);
     const { ITEMS, pickIndex } = window.__omaRad;
     const c = {};
-    for (let i = 0; i < times; i++) { const n = ITEMS[pickIndex()].name; c[n] = (c[n] || 0) + 1; }
+    for (let i = 0; i < times; i++) { const n = ITEMS[pickIndex(undefined, day || undefined)].name; c[n] = (c[n] || 0) + 1; }
     return c;
-  }, [times, seed]);
+  }, [times, seed, day || null]);
 }
 
 test.describe("Essenstage (Mo/Di/Mi, Grenze 14 Uhr)", () => {
@@ -101,13 +101,18 @@ test.describe("Keine Wiederholung", () => {
         put(lunchKeyOf(mon), pickIndex(mon));
         week.forEach((k) => seq.push(days[k].n));
       }
-      let repeats = 0;
-      for (let i = 1; i < seq.length; i++) if (seq[i] === seq[i - 1] || seq[i] === seq[i - 2]) repeats++;
-      return { problems, repeats, count: seq.length };
+      const meat = (n) => ITEMS.find((x) => x.name === n).fleisch;
+      let repeats = 0, meatTwice = 0;
+      for (let i = 1; i < seq.length; i++) {
+        if (seq[i] === seq[i - 1] || seq[i] === seq[i - 2]) repeats++;
+        if (i % 3 && meat(seq[i]) && meat(seq[i - 1])) meatTwice++;      // Mo→Di, Di→Mi
+      }
+      return { problems, repeats, meatTwice, count: seq.length };
     });
     expect(res.problems).toEqual([]);
     expect(res.count).toBe(360);
     expect(res.repeats, "gleiches Gericht in einer Woche oder an aufeinanderfolgenden Essenstagen").toBe(0);
+    expect(res.meatTwice, "Fleisch an zwei Essenstagen hintereinander").toBe(0);
   });
 
   test("Tage mit „Kein Oma-Essen“ zählen nicht als Essenstag", async ({ page, openAt }) => {
@@ -145,6 +150,35 @@ test.describe("Keine Wiederholung", () => {
     for (const j of jokers) expect(c[j] || 0).toBe(0);
     expect(Object.values(c).reduce((a, b) => a + b, 0)).toBe(2000);
   });
+
+  test("Kein Fleisch an zwei Essenstagen hintereinander (Mo→Di, Di→Mi)", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 13, 19)); // Sonntagabend
+    const meat = await page.evaluate(() => window.__omaRad.ITEMS.filter((x) => x.fleisch).map((x) => x.name));
+    const cases = [
+      // [Fall, gespeicherte Tage, gedreht für, Fleisch erlaubt?]
+      ["Di nach Gulasch am Mo", { "2026-12-14": rec("Gulasch") }, "2026-12-15", false],
+      ["Mi nach Gulasch am Di", { "2026-12-15": rec("Gulasch") }, "2026-12-16", false],
+      ["Mi nach fleischlosem Di", { "2026-12-14": rec("Gulasch"), "2026-12-15": rec("Milchreis") }, "2026-12-16", true],
+      ["Mi nach freiem Di (Kein Oma-Essen)", { "2026-12-14": rec("Gulasch"), "2026-12-15": rec("") }, "2026-12-16", true],
+      ["Mo nach Fleisch am Mi davor (Wochenende dazwischen)", { "2026-12-09": rec("Gulasch") }, "2026-12-14", true],
+      ["Mo neu drehen, Di ist schon Schnitzel", { "2026-12-15": rec("Schnitzel") }, "2026-12-14", false],
+      ["Di nach Joker am Mo", { "2026-12-14": rec("Oma entscheidet") }, "2026-12-15", true],
+    ];
+    for (const [label, data, day, allowed] of cases) {
+      await setDays(page, data);
+      const c = await countPicks(page, 2000, { day });
+      const meatPicks = meat.reduce((s, n) => s + (c[n] || 0), 0);
+      if (allowed) expect.soft(meatPicks, label).toBeGreaterThan(0);
+      else expect.soft(meatPicks, label).toBe(0);
+    }
+
+    // Lockerung: alle fleischlosen Gerichte für Dienstag schon gedreht → trotzdem ein Ergebnis
+    const meatless = await page.evaluate(() => window.__omaRad.ITEMS.filter((x) => !x.joker && !x.fleisch).map((x) => x.name));
+    await setDays(page, { "2026-12-14": rec("Gulasch"), "2026-12-15": { n: "Milchreis", t: 1, s: 13, x: meatless } });
+    const c = await countPicks(page, 1000, { day: "2026-12-15" });
+    for (const n of [...meatless, "Gulasch"]) expect(c[n] || 0, n).toBe(0);
+    expect(meat.reduce((s, n) => s + (c[n] || 0), 0)).toBeGreaterThan(900);
+  });
 });
 
 test.describe("Fairer Zufall und Joker-Chancen", () => {
@@ -180,6 +214,7 @@ test.describe("Fairer Zufall und Joker-Chancen", () => {
       const days = {};
       const seq = [];
       const problems = [];
+      let meatTwice = 0;
       let t = new Date(2027, 0, 4, 11).getTime();
       for (let i = 0; i < 600; i++) {
         const k = lunchKeyOf(t);
@@ -194,6 +229,7 @@ test.describe("Fairer Zufall und Joker-Chancen", () => {
           days[k] = r;
         }
         seq.push(days[k].n);
+        if (new Date(k + "T12:00:00").getDay() !== 1 && byName[days[k].n].fleisch && byName[seq[seq.length - 2]].fleisch) meatTwice++;
         // nächster Essenstag, mal am Vorabend, mal am Vormittag gedreht
         const kd = new Date(k + "T11:00:00");
         const next = new Date(kd);
@@ -209,10 +245,11 @@ test.describe("Fairer Zufall und Joker-Chancen", () => {
       const last = {};
       let gapMax = 0;
       seq.forEach((n, i) => { if (!byName[n].joker && last[n] !== undefined) gapMax = Math.max(gapMax, i - last[n]); last[n] = i; });
-      return { repeats, problems, dishKinds: Object.keys(count).length, min: Math.min(...Object.values(count)), max: Math.max(...Object.values(count)), gapMax, jokerShare: (seq.length - dishes.length) / seq.length };
+      return { repeats, meatTwice, problems, dishKinds: Object.keys(count).length, min: Math.min(...Object.values(count)), max: Math.max(...Object.values(count)), gapMax, jokerShare: (seq.length - dishes.length) / seq.length };
     });
     expect(res.problems).toEqual([]);
     expect(res.repeats, "gleiche Gerichte an aufeinanderfolgenden Essenstagen").toBe(0);
+    expect(res.meatTwice, "Fleisch an zwei Essenstagen hintereinander").toBe(0);
     expect(res.dishKinds).toBe(21);
     expect(res.min, "seltenstes Gericht").toBeGreaterThanOrEqual(14);
     expect(res.max, "häufigstes Gericht").toBeLessThanOrEqual(34);

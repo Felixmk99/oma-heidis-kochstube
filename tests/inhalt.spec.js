@@ -6,7 +6,7 @@ const { test, expect, D, DB_URL, HTML, ROOT } = require("./helpers");
 test.describe("Inhalt und Daten", () => {
   test("Gerichte und Joker sind vollständig und eindeutig", async ({ page, openAt }) => {
     await openAt(page, D(2026, 12, 7, 10));
-    const info = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => ({ name: x.name, e: x.e, q: x.q, joker: x.joker || null, short: x.short || null })));
+    const info = await page.evaluate(() => window.__omaRad.ITEMS.map((x) => ({ name: x.name, e: x.e, q: x.q, joker: x.joker || null, short: x.short || null, fleisch: x.fleisch === true })));
     const dishes = info.filter((x) => !x.joker);
     const jokers = info.filter((x) => x.joker);
 
@@ -29,6 +29,9 @@ test.describe("Inhalt und Daten", () => {
       expect(info.map((d) => d.name), `"${n}" wurde entfernt`).not.toContain(n);
     }
     expect(new Set(dishes.map((x) => x.e)).size, "jedes Gericht hat ein eigenes Emoji").toBe(dishes.length);
+    // Fleischpause: genau diese Gerichte zählen als Fleisch (Joker nie)
+    expect(info.filter((x) => x.fleisch).map((x) => x.name)).toEqual(["Schnitzel", "Gulasch", "Kartoffelgulasch",
+      "Fleischpflanzerl", "Bolognese", "Lasagne", "Leberknödelsuppe", "Paprika-Sahne-Schnitzel"]);
   });
 
   test("Speisekarte zeigt alle Gerichte und Joker", async ({ page, openAt }) => {

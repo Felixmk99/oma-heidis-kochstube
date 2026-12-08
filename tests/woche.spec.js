@@ -135,11 +135,12 @@ test("Tage weglassen, geplante Tage bleiben, einzelner Tag neu drehen", async ({
   expect(b.days[2]).toMatchObject({ state: "frei", on: false });
   expect(b.btn).toBe("🎄 Montag drehen!");
 
-  const r = await spinTo(page, "Schnitzel");
+  const r = await spinTo(page, "Käsespätzle");               // Dienstag hat schon Fleisch → Montag fleischlos
+  expect(r.meatNote).toBe("🥦 Fleischpause – am Dienstag gibt's schon Lasagne!");
   expect(r.okText, "Dienstag ist schon geplant, Mittwoch weggelassen").toBe("✅ Eintragen – fertig!");
   await confirm(page);
   let w = await weekCard(page);
-  expect(w.rows.map((x) => [x.day, x.dish])).toEqual([[MO, "🥩 Schnitzel"], [DI, "🥧 Lasagne"]]);
+  expect(w.rows.map((x) => [x.day, x.dish])).toEqual([[MO, "🫕 Käsespätzle"], [DI, "🥧 Lasagne"]]);
   expect((await days(page))[DI], "Dienstag blieb unverändert").toEqual({ n: "Lasagne", t: 5, s: 1, x: ["Lasagne"] });
   await page.locator("#weekOk").click();
 
@@ -154,7 +155,7 @@ test("Tage weglassen, geplante Tage bleiben, einzelner Tag neu drehen", async ({
   await confirm(page);
   w = await weekCard(page);
   expect(w.shown).toBe(true);
-  expect(w.rows.map((x) => x.dish)).toEqual(["🥩 Schnitzel", "🍲 Gulasch"]);
+  expect(w.rows.map((x) => x.dish)).toEqual(["🫕 Käsespätzle", "🍲 Gulasch"]);
   expect((await days(page))[MI], "Mittwoch wurde nicht gedreht").toBeUndefined();
 });
 

@@ -20,10 +20,10 @@ https://felixmk99.github.io/oma-heidis-kochstube/
   (Safari), und nur bei Erfolg wird die Seite veröffentlicht (Pages-Quelle „GitHub Actions“).
 - Jede Verhaltensänderung braucht passende Tests in `tests/*.spec.js`:
   - `inhalt` – Gerichte/Joker-Listen, Rad-Aufbau, Vorschaubild, Firebase-Regeln, Adventskalender-Sprüche
-  - `regeln` – Essenstage, 14-Uhr-Grenze, keine Wiederholung, fairer Zufall, Langzeit-Simulation
+  - `regeln` – Essenstage, 14-Uhr-Grenze, keine Wiederholung, Fleischpause, fairer Zufall, Langzeit-Simulation
   - `rad` – Drehung, Löffel = Ergebnis, Spannung, keine Seitenverbreiterung, Ton (läuft auch auf
     kleinem iPhone und Computer)
-  - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Joker, alte Nachtisch-Einträge
+  - `ergebnis` – Karte, WhatsApp-Text, Nachdreh-Sprüche, Fleischpause-Hinweis, Joker, alte Nachtisch-Einträge
   - `plan` – Plan oben, Verlauf-Chips, von Hand ändern, Datums-Sprüche, Adventssonntage, Türchen
   - `woche` – „Ganze Woche“: Umschalter, Tage wählen, pro Tag drehen + zweite Chance, geplante Tage
     bleiben/neu drehen, Wochenplan-Karte, Joker eintragen (Regeln dazu in `regeln`, Layout in `rad`)
@@ -35,13 +35,17 @@ https://felixmk99.github.io/oma-heidis-kochstube/
   Neue Tests schlank halten: ganzer Lauf soll lokal unter ca. 2 Minuten bleiben.
 - `tests/helpers.js`: nachgebaute Firebase-Datenbank (prüft die Regeln aus `firebase-regeln.json`),
   steuerbarer Zufall (`__seed`, `__queue`), Fake-Uhr. `spinTo(page, "Gericht")` dreht gezielt.
-- Gerichte umbenennen/hinzufügen: Listen in `tests/inhalt.spec.js` mit anpassen.
+- Gerichte umbenennen/hinzufügen: Listen in `tests/inhalt.spec.js` mit anpassen (auch die Fleisch-Liste).
   Umbenennen trennt alte Verlaufseinträge vom Gericht (sie werden dann übersprungen).
 - Testbilder, `test-results/`, `playwright-report/` nie committen (stehen in `.gitignore`).
 
 ## Wichtige Stellen in `index.html`
 
 - `DISHES`, `JOKERS`, `JOKER_CHANCE`, `NO_REPEAT_DAYS`, `LUNCH_DAYS`, `CUTOFF_HOUR`, `SHARED_DB_URL`.
+- Fleischpause: `fleisch: true` in `DISHES` (8 Gerichte, Joker nie). `meatNeighbor(days, k)` prüft den
+  Essenstag direkt davor/danach (Mo↔Di, Di↔Mi; freier Tag/Wochenende unterbricht). `pickIndex` sortiert
+  dann Fleisch aus und lockert das nur, wenn sonst nichts übrig wäre. Hinweis auf der Karte: `#meatNote`.
+  Von Hand eintragen bleibt frei.
 - `DAILY_DEC` (31 Sprüche, 1.–31.12.) und `DAILY_JAN` (6 Sprüche, 1.–6.1.): Tagesspruch unterm Rad
   („Türchen 7“ usw.). Jeder Spruch nur einmal, höchstens 90 Zeichen. `adventOf` erkennt die Adventssonntage.
 - Wochenplanung: `weekMode` (gemerkt in `omaHeidi.mode.v1`), `weekDaysOf` (ab nächstem Essenstag bis Mi),

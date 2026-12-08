@@ -1,7 +1,8 @@
 // Ergebnis-Karte: Texte, WhatsApp, Schließen, Nachdreh-Sprüche, Joker, neues Gericht
-const { test, expect, D, spinTo, days, setDays, planText, closeCard } = require("./helpers");
+const { test, expect, D, spinTo, randomFor, days, setDays, planText, closeCard } = require("./helpers");
 
 const MONDAY = D(2026, 12, 7, 10);
+const rec = (n) => ({ n, t: 1, s: 1, x: [n] });
 
 test.describe("Ergebnis-Karte", () => {
   test("zeigt Gericht, Emoji, Spruch, Tag und einen passenden WhatsApp-Text", async ({ page, openAt }) => {
@@ -13,6 +14,7 @@ test.describe("Ergebnis-Karte", () => {
     expect(res.emoji).toBe("🧀");
     expect(res.quip).toBe("Käse, Knödel, Tirol – was will man mehr?");
     expect(res.forDay).toBe("📅 Für heute");
+    expect(res.meatNote, "kein Fleisch-Nachbartag → kein Hinweis").toBeNull();
     expect(res.waHidden).toBe(false);
     expect(res.againHidden).toBe(false);
     expect(res.wa).toContain("Oma Heidis Weihnachts-Kochstube hat entschieden");
@@ -76,6 +78,23 @@ test.describe("Ergebnis-Karte", () => {
     expect(rec.s).toBe(5);
     expect(rec.x).toEqual(["Gulasch", "Lasagne", "Kartoffelsuppe", "Milchreis", "Bolognese"]);
     expect(await planText(page)).toBe("📅 Heute gibt's: 🍝 Bolognese");
+  });
+
+  test("Fleischpause: Hinweis auf der Karte, wenn der Nachbartag schon Fleisch hat", async ({ page, openAt }) => {
+    await openAt(page, D(2026, 12, 8, 10)); // Dienstag, Montag gab's Gulasch
+    await setDays(page, { "2026-12-07": rec("Gulasch") });
+    expect(await randomFor(page, "Schnitzel"), "Fleisch ist heute nicht auslosbar").toBeNull();
+    let res = await spinTo(page, "Kaspressknödel");
+    expect(res.meatNote).toBe("🥦 Fleischpause – am Montag gab's schon Gulasch!");
+    res = await spinTo(page, "Oma entscheidet", { via: "againBtn" });
+    expect(res.meatNote, "beim Joker kein Hinweis").toBeNull();
+
+    // Sonntagabend: Dienstag ist schon geplant (Schnitzel) → Montag wird fleischlos
+    await openAt(page, D(2026, 12, 13, 19), { reload: true });
+    await setDays(page, { "2026-12-15": rec("Schnitzel") });
+    res = await spinTo(page, "Milchreis");
+    expect(res.forDay).toBe("📅 Für morgen");
+    expect(res.meatNote).toBe("🥦 Fleischpause – am Dienstag gibt's schon Schnitzel!");
   });
 });
 
